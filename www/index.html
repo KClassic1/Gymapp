@@ -1948,6 +1948,7 @@ function render(){
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===(view==="hist"||view==="rev"?"train":view)?"page":"false"));
   sheet.hidden=!(picker||backup||gsh||prog||psl||rpk||wz||exf||rem||srt||pz);sheet.innerHTML=exf?exHTML():picker?pickerHTML():srt?sortHTML():pz?pauseHTML():gsh?groupHTML():prog?progHTML():psl?planSheetHTML():rpk?rotPickHTML():wz?wizHTML():backup?backupHTML():rem?remHTML():"";
   document.querySelectorAll(".nt").forEach(fitNote);
+  weekSwipe();
   const sn=sheet.querySelector(".sheet"),S=sn?sn.getAttribute("aria-label")+gsh+gi:"";
   if(V===lastV)bars(app).forEach((c,i)=>{if(pa[i])c.scrollLeft=pa[i]});else (document.scrollingElement||document.documentElement).scrollTop=0;
   if(sn&&S===lastS){bars(sheet).forEach((c,i)=>{if(ps[i])c.scrollLeft=ps[i]});sn.scrollTop=picker?0:st}
@@ -2071,10 +2072,15 @@ function kbCheck(){
 /* Geteilter Bildschirm: Fenster bleibt klein, Leiste muss nach dem Tippen trotzdem zurueckkommen */
 document.addEventListener("focusout",()=>setTimeout(kbCheck,300));
 document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Enter"&&t&&t.id==="xname"){e.preventDefault();t.blur();return}if(e.key==="Enter"&&t&&t.dataset&&t.dataset.ff==="n"){e.preventDefault();const k=t.parentElement.querySelector('[data-ff="k"]');if(k)k.focus()}});
-// Wochenleiste: wischen wechselt die Woche
-let swX=null;
-document.addEventListener("touchstart",e=>{const t=e.target.closest&&e.target.closest(".wks");swX=t&&e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
-document.addEventListener("touchend",e=>{if(!swX)return;const c=e.changedTouches[0],x=c.clientX-swX[0],y=c.clientY-swX[1];swX=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)){if(e.cancelable)e.preventDefault();pickDay(addDays(curD,x<0?7:-7));render()}},{passive:false});
+// Wochenleiste: wischen wechselt die Woche. Waagerechtes Ziehen wird hier komplett übernommen (touchmove abgefangen),
+// sonst vermutet der Browser Schwung und verschluckt den nächsten Tipp. Nur an der Leiste, damit das Scrollen der Seite flüssig bleibt.
+function weekSwipe(){
+  const k=app.querySelector(".wks");if(!k)return;let s=null;
+  k.addEventListener("touchstart",e=>{s=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+  k.addEventListener("touchmove",e=>{if(!s||!e.touches.length)return;const x=Math.abs(e.touches[0].clientX-s[0]),y=Math.abs(e.touches[0].clientY-s[1]);if(x>y&&e.cancelable)e.preventDefault()},{passive:false});
+  k.addEventListener("touchcancel",()=>{s=null},{passive:true});
+  k.addEventListener("touchend",e=>{if(!s)return;const c=e.changedTouches[0],x=c.clientX-s[0],y=c.clientY-s[1];s=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)){if(e.cancelable)e.preventDefault();pickDay(addDays(curD,x<0?7:-7));render()}},{passive:false});
+}
 document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.ff==="k"&&t.select){try{t.select()}catch(_){}}});
 document.addEventListener("click",e=>{
   lastUse=Date.now();
