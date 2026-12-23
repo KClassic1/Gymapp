@@ -24,6 +24,11 @@
 
         </activity>
 
+        <!-- Pausentimer: Wecker am Ende und Knöpfe in der Mitteilung -->
+        <receiver
+            android:name=".PauseReceiver"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
