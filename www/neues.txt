@@ -1,4 +1,2 @@
-• Abschlusskarte nach dem Training mit Dauer, Volumen, Bestwerten und Bild zum Teilen
-• Trainingszeit läuft oben mit
-• Seiten selbst gestalten: Teile ausblenden und Reihenfolge ändern (Einstellungen, Seiten)
-• Updates kommen jetzt direkt in der App
+• Uhrzeit und Symbole ganz oben sind jetzt immer gut lesbar
+• Gym-Log hat ein eigenes App-Symbol mit Hantel

@@ -1263,11 +1263,18 @@ const lum=x=>{const c=rgb(x).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.
 const cr=(a,b)=>{const p=lum(a),q=lum(b);return (Math.max(p,q)+.05)/(Math.min(p,q)+.05)};
 const isDark=()=>db.theme==='dark'||(db.theme==='auto'&&!!window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
 function tune(x,dark){const bg=dark?'#182129':'#F1F3F6',[h,s,l0]=toHsl(x);let l=l0,c=x.toUpperCase(),n=0;while(cr(c,bg)<3&&n++<50){l=Math.min(1,Math.max(0,l+(dark?.02:-.02)));c=fromHsl(h,s,l)}return c}
+// Android-App: Uhrzeit und Symbole der Statusleiste richten sich sonst nach dem Handy statt nach der App (weiß auf hell)
+function barStyle(){
+  const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SystemBars;if(!P||!P.setStyle)return;
+  try{const r=P.setStyle({style:isDark()?"DARK":"LIGHT"});if(r&&r.catch)r.catch(()=>{})}catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){barStyle();setTimeout(barStyle,400)}});
 function applyTheme(){
   const r=document.documentElement;
   if(db.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',db.theme);
   if(db.accent){const c=tune(db.accent,isDark());r.style.setProperty('--accent',c);r.style.setProperty('--on-accent',cr(c,'#FFFFFF')>=cr(c,'#10161B')?'#FFFFFF':'#10161B')}
   else{r.style.removeProperty('--accent');r.style.removeProperty('--on-accent')}
+  barStyle();
 }
 try{const mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',applyTheme);else mq.addListener(applyTheme)}catch(e){}
 function restoreTheme(o){
