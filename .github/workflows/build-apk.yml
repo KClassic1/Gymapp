@@ -5,6 +5,14 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Damit die fertige APK als Release abgelegt werden darf. Von dort lädt die App ihr Update.
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,13 +25,34 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Versionsnummer eintragen
+        run: |
+          NR=$((GITHUB_RUN_NUMBER + 100))
+          echo "NR=$NR" >> "$GITHUB_ENV"
+          sed -i "s|/\*BUILD\*/{[^}]*}|/*BUILD*/{n:$NR,repo:\"$GITHUB_REPOSITORY\",d:\"$(date +%F)\"}|" www/index.html
+          grep -qF "{n:$NR,repo:\"$GITHUB_REPOSITORY\"" www/index.html || echo "::warning::www/index.html ist zu alt, das Update in der App fehlt"
       - run: npm ci
       - run: npx cap sync android
       - run: chmod +x android/gradlew
       - name: APK bauen
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug -PbuildNr=$NR
         working-directory: android
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk Gym-Log.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Gym-Log-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: Gym-Log.apk
+      - name: Als Update bereitstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIVAT: ${{ github.event.repository.private }}
+        run: |
+          [ -f www/neues.txt ] || echo "Neue Version" > www/neues.txt
+          if gh release view "v$NR" >/dev/null 2>&1; then
+            gh release upload "v$NR" Gym-Log.apk --clobber
+          else
+            gh release create "v$NR" Gym-Log.apk --title "Gym-Log $NR" --notes-file www/neues.txt --latest
+          fi
+          if [ "$PRIVAT" = "true" ]; then
+            echo "::warning::Dieses Projekt ist privat. Die App kann Updates erst laden, wenn es öffentlich ist (Settings, General, Danger Zone, Change visibility)."
+          fi
