@@ -56,6 +56,15 @@ input[type=date],input[type=time],input[type=number]{background:var(--surface);b
 .stp button:active{background:var(--trk);opacity:1}
 .stp button:focus-visible{outline-offset:-3px}
 .stp svg{width:18px;height:18px}
+/* Stoppuhr im Sekundenfeld */
+.set.tm{grid-template-columns:34px minmax(0,1fr) minmax(0,1.5fr) 30px}
+.swb{flex:none;width:46px;padding:0;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:12px;color:var(--accent);touch-action:manipulation}
+.swb i{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--trk);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.swb svg{width:20px;height:20px}
+.run{box-shadow:inset 0 0 0 2px var(--accent)}
+.run .swb i{background:var(--accent);color:var(--on-accent)}
+.run .stp{display:none}
+.run label{margin-right:46px}
 svg.ic{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ics{display:flex;gap:4px;margin-right:-10px}
 .dl{display:inline-flex;align-items:center;gap:3px;min-height:34px;color:var(--accent);font-weight:600}
@@ -441,6 +450,7 @@ header.tr>div:first-child{min-width:0}
 #rest p b{display:block;font:600 26px/1.05 var(--head)}
 #rest p small{font-size:13px;color:#B4C1CB}
 #rest button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:rgba(255,255,255,.15);font-weight:600;font-size:15px}
+#rest .sq{width:52px;padding:0;display:flex;align-items:center;justify-content:center}#rest .sq svg{width:24px;height:24px}
 #rest i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#6BA6F8;transform-origin:left;transition:transform .5s linear}
 #rest.over{background:#1A7034}
 .kb #rest{bottom:8px}
@@ -489,7 +499,7 @@ header.tr>div:first-child{min-width:0}
 .set input.lg{font-size:17px}
 nav svg{width:24px;height:24px}
 @media (max-width:379px){.set input{font-size:19px}.set input.lg{font-size:16px}.stp{width:36px}}
-@media (max-width:350px){.tl{column-gap:6px}.lz{padding:4px 8px;font-size:13px}.wb dt{font-size:22px}.ge .row{font-size:15px}.ge .mv{width:32px}h1{font-size:26px}.set{gap:5px;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 24px}.set .x{width:24px}.tk{width:32px}.stp{width:32px}.set input{font-size:18px;padding:0 1px}.set input.lg{font-size:16px;letter-spacing:-.03em}input[type=date]{padding:8px 6px}}
+@media (max-width:350px){.tl{column-gap:6px}.lz{padding:4px 8px;font-size:13px}.wb dt{font-size:22px}.ge .row{font-size:15px}.ge .mv{width:32px}h1{font-size:26px}.set{gap:5px;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 24px}.set.tm{grid-template-columns:32px minmax(0,1fr) minmax(0,1.5fr) 24px}.swb{width:38px}.run label{margin-right:38px}.set .x{width:24px}.tk{width:32px}.stp{width:32px}.set input{font-size:18px;padding:0 1px}.set input.lg{font-size:16px;letter-spacing:-.03em}input[type=date]{padding:8px 6px}}
 @media (prefers-reduced-motion:no-preference){.primary:active,.add:active{transform:scale(.98)}}
 </style>
 </head>
@@ -683,6 +693,8 @@ const xn=k=>{const c=db.custom.find(c=>c.id===k);return c?c.n:(XID.test(k)&&db.g
 // Ganz alte Einträge kennen tm nicht. Damals lief nur „Langhantel drehen“ von selbst auf Zeit.
 const eT=e=>e.tm===undefined?e.ex==="Langhantel drehen"||db.custom.some(c=>c.id===e.ex&&c.t):!!e.tm;
 const IC={
+play:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.5 6v12l9.5-6z"/></svg>',
+stop:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect fill="currentColor" x="7" y="7" width="10" height="10" rx="1"/></svg>',
 fw:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
 more:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></g></svg>',
 add:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
@@ -944,14 +956,16 @@ function train(){
       +'<div class="chips seg" role="group" aria-label="Gewicht">'+chip("bwo","",!e.bw,"Mit Gewicht")+chip("bw","",!!e.bw,"Körpergewicht")+'</div>'+bwNote(e,i)
       +'<div class="acts">'+(list.length>1?actB("srt",i,"Übungen sortieren","Sortieren",IC.sort):'')+(pOn('t-lt')?'':actB('prog" data-n="'+nm,i,"Fortschritt: "+nm,"Fortschritt",IC.prog))+actB("swap",i,nm+" austauschen","Austauschen",IC.swap)+(armed===i?actB("rm",i,nm+" wirklich entfernen","Wirklich entfernen?",IC.bin," on"):actB("rm",i,nm+" entfernen","Entfernen",IC.bin))+'</div></div>':sm?'<p class="hint exs">'+sm+'</p>':'')
       +(!pOn('t-no')?'':'<textarea class="nt" rows="1" data-note="'+esc(e.ex)+'" placeholder="Notiz hinzufügen" aria-label="Notiz zu '+nm+'">'+esc(db.notes[e.ex]||"")+'</textarea>');
-    if(e.sets.length)h+='<div class="set hd" aria-hidden="true"><span></span><span>'+(e.bw?'+ kg':'kg')+'</span><span>'+un+'</span></div>';
+    const sd=tm&&swDay();if(e.sets.length)h+='<div class="set hd'+(sd?' tm':'')+'" aria-hidden="true"><span></span><span>'+(e.bw?'+ kg':'kg')+'</span><span>'+un+'</span></div>';
     const h0=past(e.ex)[0]||null;
     e.sets.forEach((s,j)=>{
       const gh=ghost(e,j,h0)||{},on=!!s.ok&&setOn(s,e.uni),tk='<button class="tk" data-act="tick" data-i="'+i+'" data-j="'+j+'" aria-pressed="'+on+'" aria-label="Satz '+(j+1)+(on?" erledigt":" abhaken")+'"><i>'+(on?IC.ok:j+1)+'</i></button>';
       const row=(n,fw,fr,w,r,x)=>{const at='data-i="'+i+'" data-j="'+j+'"',wo=" Satz "+(j+1)+(n==="L"?" links":n==="R"?" rechts":"");
         const fd=(f,v,mode,nm,d)=>{const st=(k,ic,tx)=>'<button data-act="step" data-sf="'+f+'" data-v="'+k+'" '+at+' aria-label="'+nm+wo+' '+tx+'">'+ic+'</button>';
-          return '<div class="fd"><label><input inputmode="'+mode+'" data-f="'+f+'" '+at+' value="'+esc(v||"")+'"'+lgc(v)+' placeholder="'+(num(gh[f])?esc(gh[f]):nm[0]==="Z"?"–":"0")+'" aria-label="'+nm+wo+(!v&&num(gh[f])?", letztes Mal "+esc(gh[f]):"")+'"></label><div class="stp">'+st(d,IC.up,"erhöhen")+st(-d,IC.dn,"verringern")+'</div></div>'};
-        return '<div class="set">'+(n===0?tk:'<span class="n">'+n+'</span>')+fd(fw,w,"decimal",e.bw?"Zusatzgewicht in kg":"Gewicht in kg",1)+fd(fr,r,"numeric",tm?"Dauer in Sekunden":"Wiederholungen",tm?5:1)+x+'</div>'};
+          // Auf Zeit: Stoppuhr im Sekundenfeld. Solange sie läuft, zählt die Zahl im Feld mit.
+          const sf=sd&&f[0]==="r",rn=sf&&swOn(e.ex,j,f);if(rn)v=String(swSec());
+          return '<div class="fd'+(rn?' run':'')+'">'+(sf?'<button class="swb" data-act="sw" data-sf="'+f+'" '+at+' aria-label="Stoppuhr '+(rn?'stoppen':'starten')+','+wo+'"><i>'+(rn?IC.stop:IC.play)+'</i></button>':'')+'<label><input inputmode="'+mode+'" data-f="'+f+'" '+at+(rn?' readonly':'')+' value="'+esc(v||"")+'"'+lgc(v)+' placeholder="'+(num(gh[f])?esc(gh[f]):nm[0]==="Z"?"–":"0")+'" aria-label="'+nm+wo+(!v&&num(gh[f])?", letztes Mal "+esc(gh[f]):"")+'"></label><div class="stp">'+st(d,IC.up,"erhöhen")+st(-d,IC.dn,"verringern")+'</div></div>'};
+        return '<div class="set'+(sd?' tm':'')+'">'+(n===0?tk:'<span class="n">'+n+'</span>')+fd(fw,w,"decimal",e.bw?"Zusatzgewicht in kg":"Gewicht in kg",1)+fd(fr,r,"numeric",tm?"Dauer in Sekunden":"Wiederholungen",tm?5:1)+x+'</div>'};
       const del='<button class="x" data-act="rs" data-i="'+i+'" data-j="'+j+'" aria-label="Satz '+(j+1)+' löschen">×</button>';
       h+=e.uni?'<div class="sg"><div class="sgh">'+tk+'<span>Satz '+(j+1)+'</span>'+del+'</div>'+row("L","w","r",s.w,s.r,"")+row("R","w2","r2",s.w2,s.r2,"")+'</div>':row(0,"w","r",s.w,s.r,del);
     });
@@ -2348,7 +2362,7 @@ function render(){
   lastV=V;lastS=S;
   if(goEx&&view==="train"&&!sn&&!rem){const x=[...app.querySelectorAll(".exw")][(db.sessions[cur]||[]).findIndex(e=>e.ex===goEx)];if(x&&x.scrollIntoView)x.scrollIntoView({block:"start"})}
   if(!sn)goEx="";
-  restDraw();liveTick();
+  swDraw();restDraw();liveTick();
 }
 // Zurück-Taste (Android): schließt erst Fenster, dann zurück zum Training, dann App in den Hintergrund
 function goBack(){
@@ -2364,7 +2378,7 @@ if(P&&P.addListener)P.addListener("backButton",()=>{if(!goBack())(P.minimizeApp|
 function addEx(n){
   if(autoT&&!(db.sessions[cur]||[]).length&&curD===ymd(new Date())){
     // Startzeit ist die erste Übung, nicht der Moment, in dem die App geöffnet wurde
-    const nk=curD+"T"+nowT();if(!(db.sessions[nk]||[]).length){if(db.end[cur]&&nk!==cur){db.end[nk]=db.end[cur];delete db.end[cur]}delete db.sessions[cur];cur=nk}
+    const nk=curD+"T"+nowT();if(!(db.sessions[nk]||[]).length){if(db.end[cur]&&nk!==cur){db.end[nk]=db.end[cur];delete db.end[cur]}delete db.sessions[cur];swKey(cur,nk);cur=nk}
   }
   autoT=false;goEx=n;
   const l=db.sessions[cur]||(db.sessions[cur]=[]);
@@ -2464,6 +2478,47 @@ function restBeep(){
   try{if(navigator.vibrate)navigator.vibrate([300,150,300])}catch(e){}
   if(db.restS&&actx)try{[0,.25].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain(),n=actx.currentTime+t;o.frequency.value=880;g.gain.setValueAtTime(.25,n);g.gain.exponentialRampToValueAtTime(.001,n+.2);o.connect(g);g.connect(actx.destination);o.start(n);o.stop(n+.2)})}catch(e){}
 }
+// Stoppuhr für Übungen auf Zeit. Es läuft immer nur eine. Gemerkt wird der Startzeitpunkt, deshalb stimmt die Zeit
+// auch nach gesperrtem Bildschirm oder Neustart der App. Beim Stoppen kommen die Sekunden in das Feld des Satzes.
+const SK="gymlog.sw";let sw=null,swIv=0,swLk=null,swB=false;
+const swSec=()=>Math.max(0,Math.floor((Date.now()-sw.t)/1e3));
+const swE=()=>sw?(db.sessions[sw.k]||[]).find(e=>e.ex===sw.ex):null;
+const swSet=()=>{const e=swE();return e&&eT(e)&&(sw.f==="r"||e.uni)&&e.sets[sw.j]||null};
+const swOn=(ex,j,f)=>!!sw&&sw.k===cur&&sw.ex===ex&&sw.j===j&&sw.f===f;
+function swDay(){const t=ymd(new Date());return curD===t||(curD===addDays(t,-1)&&!sesOver(cur))||(!!sw&&sw.k===cur)}
+function swStore(){try{if(sw)localStorage.setItem(SK,JSON.stringify(sw));else localStorage.removeItem(SK)}catch(e){}}
+// Bildschirm anlassen, solange gestoppt wird. Kann das Gerät das nicht, läuft die Uhr trotzdem richtig weiter.
+function swLock(){
+  try{
+    if(sw&&!swLk&&!document.hidden&&navigator.wakeLock){swLk={};navigator.wakeLock.request("screen").then(l=>{if(!sw){swLk=null;return l.release()}swLk=l;l.addEventListener("release",()=>{swLk=null})}).catch(()=>{swLk=null})}
+    else if(!sw&&swLk&&swLk.release){swLk.release().catch(()=>{});swLk=null}
+  }catch(e){swLk=null}
+}
+const swKey=(a,b)=>{if(sw&&sw.k===a){sw.k=b;swStore()}};
+function swEnd(){sw=null;swStore();swLock()}
+function swGo(e,j,f){swStop();if(tmr)restEnd();tip=null;sw={k:cur,ex:e.ex,j,f,t:Date.now()};swStore();swLock()}
+function swStop(){
+  if(!sw)return;
+  const e=swE(),s=swSet(),n=swSec(),f=sw.f;
+  if(s&&n){ // unter 1 Sekunde war es ein Versehen, dann bleibt alles wie vorher
+    const o=JSON.stringify([!!e.uni,e.sets]),v=num(s[f]);s[f]=String(n);
+    if(v&&v!==n)tip={k:sw.k,ex:e.ex,o,b:JSON.stringify([!!e.uni,e.sets]),t:Date.now(),m:n+" statt "+nf(v)+" Sek."};
+    save();
+  }
+  swEnd();
+}
+// Ist das laufende Feld gerade zu sehen? Sonst zeigt die Leiste unten die Zeit und den Stopp-Knopf.
+function swVis(){const x=app.querySelector(".run");if(!x)return false;const r=x.getBoundingClientRect();return !r.height||(r.bottom>70&&r.top<innerHeight-80)}
+function swDraw(){
+  if(sw&&(!swSet()||Date.now()-sw.t>108e5||Date.now()<sw.t-5e3)){swEnd();if(app.querySelector(".run")){render();return}}
+  const x=sw&&app.querySelector(".run input"),v=!!sw&&!swVis();
+  if(x)x.value=String(swSec());
+  if(v!==swB){swB=v;restDraw()}
+  if(v&&(rbar.dataset.m||"")[0]==="s")rbar.querySelector("b").textContent=nf(swSec())+" Sek.";
+  if(sw&&!swIv)swIv=setInterval(swDraw,200);else if(!sw&&swIv){clearInterval(swIv);swIv=0}
+}
+try{const x=JSON.parse(localStorage.getItem(SK));if(x&&typeof x.k==="string"&&typeof x.ex==="string"&&x.j>=0&&(x.f==="r"||x.f==="r2")&&x.t>0)sw={k:x.k,ex:x.ex,j:x.j,f:x.f,t:x.t}}catch(e){}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){swLock();swDraw()}});
 // Übung zum Hinweis „Umgerechnet“, solange dort seitdem nichts geändert wurde
 const tipE=()=>{const e=tip&&tip.o&&(db.sessions[tip.k]||[]).find(x=>x.ex===tip.ex);return e&&JSON.stringify([!!e.uni,e.sets])===tip.b?e:null};
 function restDraw(){
@@ -2473,10 +2528,11 @@ function restDraw(){
   if(tmr&&!tmr.over&&now>=tmr.end){if(now-tmr.end<4e3){tmr.over=1;rStore();restBeep()}else tmr=null;lnOff()}
   if(tmr&&tmr.over&&now-tmr.end>10e3)tmr=null;
   if(!tmr)rStore();
-  if(tip)m=tip.o?"u"+tip.t:"t"+tip.ex+tip.n;else if(tmr)m=tmr.over?"o":"r";
+  if(tip)m=tip.o?"u"+tip.t:"t"+tip.ex+tip.n;else if(sw&&swB)m="s"+sw.t;else if(tmr)m=tmr.over?"o":"r";
   if(rbar.dataset.m!==m){
     rbar.dataset.m=m;rbar.hidden=!m;rbar.className=m==="o"?"over":"";document.body.classList.toggle("rst",!!m);
     rbar.innerHTML=!m?"":tip&&tip.o?'<p role="status">'+esc(tip.m)+'</p><button data-act="tipun">Rückgängig</button><button data-act="tipx" aria-label="Hinweis schließen">×</button>':tip?'<p role="status">'+esc(xn(tip.ex))+': '+(tip.n===1?'1 Satz ist':tip.n+' Sätze sind')+' noch leer.</p><button data-act="tipok">Vom letzten Mal</button><button data-act="tipx" aria-label="Hinweis schließen">×</button>'
+      :m[0]==="s"?'<p role="timer"><b></b><small>'+esc(xn(sw.ex))+', Satz '+(sw.j+1)+(sw.f==="r2"?' rechts':(swE()||{}).uni?' links':'')+'</small></p><button class="sq" data-act="swx" aria-label="Stoppuhr stoppen">'+IC.stop+'</button>'
       :tmr.over?'<p role="status"><b>Pause vorbei</b></p><button data-act="rplus">+30 Sek.</button><button data-act="rend">OK</button>'
       :'<p role="timer"><b></b><small>Pause</small></p><button data-act="rplus">+30 Sek.</button><button data-act="rend">Beenden</button><i></i>';
   }
@@ -2520,13 +2576,15 @@ document.addEventListener("click",e=>{
   const a=b.dataset.act,i=+b.dataset.i,j=+b.dataset.j,l=db.sessions[cur]||[];
   if(a==="rplus"){const n=Date.now();if(tmr){if(tmr.over)tmr={end:n+3e4,dur:3e4,k:tmr.k};else{tmr.end+=3e4;tmr.dur+=3e4}rStore();restDraw();lnSet()}return}
   if(a==="rtest"){restGo("test",1e4);return}
-  if(a==="pau"){if(l[i])restGo(cur+"|"+l[i].ex+"|p");return}
+  if(a==="pau"){if(l[i]){const r=!!sw;swStop();restGo(cur+"|"+l[i].ex+"|p");if(r)render()}return}
   if(a==="rend"){restEnd();return}
   if(a==="wshare"){shareWeek();return}
   if(a==="sshare"){shareSes();return}
   wbMsg=abMsg="";let abGo=false;
   if(typeof armed==="number"&&a!=="rm")armed=null;
   if(tip&&a!=="tipok"&&a!=="tipun")tip=null;
+  // Wer den laufenden Satz abhakt, fertig meldet oder umstellt, ist mit ihm durch: erst die Zeit eintragen
+  if(sw&&sw.k===cur&&l[i]&&l[i].ex===sw.ex&&(["exdone","uni","tmd","swap"].includes(a)||(a==="tick"&&j===sw.j))){swStop();if(a==="tick"&&l[i].sets[j].ok){render();return}}
   const pm0=pmo;if(a!=="pmenu")pmo=false;
   if(a==="tab"){stO="";musS="";calClean();linkPlan();autoPlan();view=b.dataset.v;picker=false;armed=null}
   else if(a==="goto"){autoT=false;timeMsg="";curD=b.dataset.d.slice(0,10);cur=b.dataset.d;armed=null;view="train"}
@@ -2691,7 +2749,9 @@ document.addEventListener("click",e=>{
     save()}
   else if(a==="tipok"){const e=(db.sessions[tip.k]||[]).find(x=>x.ex===tip.ex);if(e)emptyG(e).forEach(j=>fillGhost(e,j));tip=null;save()}
   else if(a==="tipx"){tip=null}
-  else if(a==="rs"){l[i].sets.splice(j,1);save()}
+  else if(a==="sw"){const f=b.dataset.sf;if(swOn(l[i].ex,j,f))swStop();else swGo(l[i],j,f)}
+  else if(a==="swx"){swStop()}
+  else if(a==="rs"){if(sw&&sw.k===cur&&sw.ex===l[i].ex){if(sw.j===j)swEnd();else if(sw.j>j){sw.j--;swStore()}}l[i].sets.splice(j,1);save()}
   else if(a==="rm"){if(armed===i){l.splice(i,1);if(!l.length)delete db.sessions[cur];autoEnd();armed=null;save()}else armed=i}
   else if(a==="cvw"){calClean();db.bv=b.dataset.v;save()}
   else if(a==="cnav"){calClean();calD=b.dataset.n==="0"?ymd(new Date()):addDays(calD,+b.dataset.n)}
@@ -2754,7 +2814,7 @@ document.addEventListener("change",e=>{
       if(db.dur[cur]){db.dur[nk]=db.dur[cur];delete db.dur[cur]}
       if(db.end[cur]){db.end[nk]=db.end[cur];delete db.end[cur]}
       relinkPlan(cur,nk);if(db.autoE&&db.autoE.k===cur)db.autoE.k=nk;
-      if(db.sessions[cur]){db.sessions[nk]=db.sessions[cur];delete db.sessions[cur]}
+      if(db.sessions[cur]){db.sessions[nk]=db.sessions[cur];delete db.sessions[cur];swKey(cur,nk)}
       save();
       cur=nk;timeMsg="";
     }else if(nk!==cur)timeMsg="Um "+t.value+" Uhr gibt es an diesem Tag schon eine Einheit. Die Startzeit bleibt bei "+cur.slice(11)+" Uhr.";

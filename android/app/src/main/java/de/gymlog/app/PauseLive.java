@@ -11,6 +11,7 @@ import android.content.SharedPreferences;
 import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 
 /**
  * Pausentimer außerhalb der App: ein Countdown in den Mitteilungen und auf dem Sperrbildschirm, danach „Pause vorbei“.
@@ -97,6 +98,12 @@ final class PauseLive {
             .addAction(new Notification.Action.Builder(null, "+30 Sek.", tipp(c, PLUS)).build())
             .addAction(new Notification.Action.Builder(null, "Beenden", tipp(c, STOP)).build());
         if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(rest + NACHLAUF);
+        if (Build.VERSION.SDK_INT >= 36) {
+            // Als laufendes Ereignis hervorheben. Ältere Geräte und Hersteller ohne diese Anzeige zeigen eine normale Mitteilung.
+            Bundle x = new Bundle();
+            x.putBoolean("android.requestPromotedOngoing", true);
+            b.addExtras(x);
+        }
         nm(c).notify(ID_LIVE, b.build());
     }
 

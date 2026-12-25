@@ -1,8 +1,4 @@
 Neu in dieser Version:
-- Pause auf dem Sperrbildschirm: Countdown mit dem nächsten Satz und den Knöpfen „+30 Sek.“ und „Beenden“
-- Du gegen letztes Mal: beim Training siehst du nach jedem Satz, ob du vorn liegst
-- Körperkarte im Rückblick: welche Muskeln du trainiert hast, tippe auf einen für Details
-- Erfolge: 27 Abzeichen, dazu dein bewegtes Gesamtgewicht
-- 147 neue Übungen, insgesamt 247. Unterer Rücken ist eine eigene Gruppe, Waden gehören zu den Beinen
-- Die Suche findet Übungen auch mit vertauschten Wörtern und nach Muskelgruppe
-- Das Hantel-Symbol steht jetzt in allen Größen in der App
+- Stoppuhr für Übungen auf Zeit: Play am Satz startet, Stopp trägt die Sekunden automatisch ein
+- Der Countdown der Pause steht jetzt ganz oben in den Mitteilungen, wenn dein Handy das unterstützt. Dann siehst du „+30 Sek.“ und „Beenden“ sofort und die Restzeit auch in der Statusleiste
+- App-Symbol für Xiaomi-Handys angepasst
