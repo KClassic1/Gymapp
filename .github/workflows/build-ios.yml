@@ -13,9 +13,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Probelauf im iPhone-Simulator mit erfundenen Daten. Bilder und Ergebnis landen im Zweig ios-probe.
+  # Probelauf im iPhone-Simulator mit erfundenen Daten, wenn „[probe]“ in der Nachricht steht. Bilder und Ergebnis landen im Zweig ios-probe.
   probe:
-    if: github.ref == 'refs/heads/ios-app'
+    if: contains(github.event.head_commit.message, '[probe]')
     runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
@@ -58,7 +58,7 @@ jobs:
           cd probe && git init -q -b ios-probe && git config user.name "github-actions" && git config user.email "actions@github.com" && git add . && git commit -qm "Probelauf $GITHUB_RUN_NUMBER" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" ios-probe
 
   ipa:
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
