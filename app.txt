@@ -1,0 +1,17 @@
+    "de.gymlog.app" =     {
+        ApplicationType = User;
+        Bundle = "file:///Users/runner/Library/Developer/CoreSimulator/Devices/C64CD6DE-06DF-4E9D-9CE0-084F51672E89/data/Containers/Bundle/Application/530BCDBE-6C1A-4E2A-A4E0-18CC92F4643C/App.app/";
+        BundleContainer = "file:///Users/runner/Library/Developer/CoreSimulator/Devices/C64CD6DE-06DF-4E9D-9CE0-084F51672E89/data/Containers/Bundle/Application/530BCDBE-6C1A-4E2A-A4E0-18CC92F4643C/";
+        CFBundleDisplayName = "Gym-Log";
+        CFBundleExecutable = App;
+        CFBundleIdentifier = "de.gymlog.app";
+        CFBundleName = App;
+        CFBundleVersion = 1;
+        DataContainer = "file:///Users/runner/Library/Developer/CoreSimulator/Devices/C64CD6DE-06DF-4E9D-9CE0-084F51672E89/data/Containers/Data/Application/8C34E972-F8C7-4D52-92CA-4D099F577806/";
+        GroupContainers =         {
+        };
+        Path = "/Users/runner/Library/Developer/CoreSimulator/Devices/C64CD6DE-06DF-4E9D-9CE0-084F51672E89/data/Containers/Bundle/Application/530BCDBE-6C1A-4E2A-A4E0-18CC92F4643C/App.app";
+        SBAppTags =         (
+        );
+    };
+}
