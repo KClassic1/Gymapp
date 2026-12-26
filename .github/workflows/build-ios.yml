@@ -16,7 +16,7 @@ jobs:
   # Probelauf im iPhone-Simulator mit erfundenen Daten. Bilder und Ergebnis landen im Zweig ios-probe.
   probe:
     if: github.ref == 'refs/heads/ios-app'
-    runs-on: macos-15
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -58,7 +58,7 @@ jobs:
           cd probe && git init -q -b ios-probe && git config user.name "github-actions" && git config user.email "actions@github.com" && git add . && git commit -qm "Probelauf $GITHUB_RUN_NUMBER" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" ios-probe
 
   ipa:
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -76,6 +76,7 @@ jobs:
       - name: App bauen (ohne Unterschrift, die kommt beim Installieren mit der eigenen Apple-ID dazu)
         run: |
           set -o pipefail
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CURRENT_PROJECT_VERSION=$NR MARKETING_VERSION=1.$NR build 2>&1 | xcbeautify --quieter
           mkdir Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/ && zip -qry Gym-Log.ipa Payload
           plutil -p Payload/App.app/Info.plist; ls Payload/App.app Payload/App.app/Frameworks; ls -la Gym-Log.ipa
