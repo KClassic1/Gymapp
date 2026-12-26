@@ -16,7 +16,7 @@ jobs:
   # Probelauf im iPhone-Simulator mit erfundenen Daten. Bilder und Ergebnis landen im Zweig ios-probe.
   probe:
     if: github.ref == 'refs/heads/ios-app'
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -35,6 +35,7 @@ jobs:
       - name: Für den Simulator bauen
         run: |
           set -o pipefail
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee bau.txt | xcbeautify --quieter
       - name: Starten und Bilder machen
         run: |
@@ -57,8 +58,6 @@ jobs:
           cd probe && git init -q -b ios-probe && git config user.name "github-actions" && git config user.email "actions@github.com" && git add . && git commit -qm "Probelauf $GITHUB_RUN_NUMBER" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" ios-probe
 
   ipa:
-    needs: probe
-    if: always() && (needs.probe.result == 'success' || needs.probe.result == 'skipped')
     runs-on: macos-26
     timeout-minutes: 45
     steps:
