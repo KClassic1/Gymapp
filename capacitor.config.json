@@ -1,5 +1,8 @@
 {
   "appId": "de.gymlog.app",
   "appName": "Gym-Log",
-  "webDir": "www"
+  "webDir": "www",
+  "ios": {
+    "backgroundColor": "#F1F3F6"
+  }
 }

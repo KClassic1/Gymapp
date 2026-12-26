@@ -1,0 +1,90 @@
+name: iPhone-App bauen
+
+on:
+  push:
+    branches: [main, ios-app]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Probelauf im iPhone-Simulator mit erfundenen Daten. Bilder und Ergebnis landen im Zweig ios-probe.
+  probe:
+    if: github.ref == 'refs/heads/ios-app'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: Testskript einsetzen
+        run: |
+          python3 - <<'PY'
+          p='ios/App/App/public/index.html';s=open(p,encoding='utf-8').read();t=open('ios/test/probelauf.js',encoding='utf-8').read()
+          assert s.count('<script>')>=1
+          s=s.replace('<script>','<script>'+t+'</script>\n<script>',1);open(p,'w',encoding='utf-8').write(s)
+          PY
+      - name: Für den Simulator bauen
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee bau.txt | xcbeautify --quieter
+      - name: Starten und Bilder machen
+        run: |
+          mkdir -p probe
+          xcrun simctl list devices available | tee probe/geraete.txt
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone') and 'Plus' not in x['name'] and 'Max' not in x['name']];print(l[-1]['udid'])")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          xcrun simctl spawn "$ID" defaults write -g AppleLanguages -array de-DE; xcrun simctl spawn "$ID" defaults write -g AppleLocale -string de_DE
+          xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$ID" de.gymlog.app
+          for i in $(seq -w 1 26); do sleep 2; xcrun simctl io "$ID" screenshot "probe/b$i.png" >/dev/null 2>&1 || true; done
+          D=$(xcrun simctl get_app_container "$ID" de.gymlog.app data); cp "$D/Documents/test.json" probe/ || echo '{"fehlt":1}' > probe/test.json
+          ls -R "$D/Documents" "$D/Library" > probe/ordner.txt || true
+          xcrun simctl listapps "$ID" | grep -A12 'de.gymlog.app' > probe/app.txt || true
+          cat probe/test.json
+      - name: Ergebnis ablegen
+        if: always()
+        run: |
+          mkdir -p probe; tail -60 bau.txt > probe/bau.txt 2>/dev/null || true; grep -E "error:|warning: .*(GymExtra|SceneDelegate)" bau.txt | sort -u | head -40 > probe/fehler.txt || true
+          cd probe && git init -q -b ios-probe && git config user.name "github-actions" && git config user.email "actions@github.com" && git add . && git commit -qm "Probelauf $GITHUB_RUN_NUMBER" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" ios-probe
+
+  ipa:
+    needs: probe
+    if: always() && (needs.probe.result == 'success' || needs.probe.result == 'skipped')
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Versionsnummer eintragen
+        run: |
+          NR=$GITHUB_RUN_NUMBER
+          echo "NR=$NR" >> "$GITHUB_ENV"
+          sed -i '' "s|/\*BUILD\*/{[^}]*}|/*BUILD*/{n:$NR,repo:\"$GITHUB_REPOSITORY\",d:\"$(date +%F)\"}|" www/index.html
+          grep -qF "{n:$NR,repo:\"$GITHUB_REPOSITORY\"" www/index.html
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: App bauen (ohne Unterschrift, die kommt beim Installieren mit der eigenen Apple-ID dazu)
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CURRENT_PROJECT_VERSION=$NR MARKETING_VERSION=1.$NR build 2>&1 | xcbeautify --quieter
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/ && zip -qry Gym-Log.ipa Payload
+          plutil -p Payload/App.app/Info.plist; ls Payload/App.app Payload/App.app/Frameworks; ls -la Gym-Log.ipa
+      - name: Bereitstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Vorabversion, damit die Android-App weiter nur ihre eigenen Versionen als neueste sieht
+          gh release view iphone >/dev/null 2>&1 || gh release create iphone --prerelease --latest=false --target "$GITHUB_SHA" --title "Gym-Log iPhone" --notes "Erste Version"
+          gh release upload iphone Gym-Log.ipa --clobber
+          gh release edit iphone --prerelease --latest=false --title "Gym-Log iPhone $NR" --notes-file www/neues.txt

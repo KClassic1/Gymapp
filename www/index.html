@@ -525,7 +525,7 @@ const GROUPS={
 };
 // Frühere Muskelgruppen: Waden gehören seit Dezember 2026 zu den Beinen
 const okG=g=>g==="Waden"?"Beine":Object.keys(GROUPS).includes(g)?g:"Eigene";
-const KEY="gymlog.v1";
+const KEY="gymlog.v1";let zkHad=true;try{zkHad=!!localStorage.getItem(KEY)}catch(e){}
 // Gruppen haben eine feste ID. Plan, Standardwoche und Reihenfolge verweisen nur auf die ID, nie auf den Namen.
 const GID=/^g[a-z0-9]{20}$/;
 function newId(){let r="";try{r=[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(36).padStart(2,"0")).join("")}catch(e){while(r.length<20)r+=Math.random().toString(36).slice(2)}return "g"+r.slice(0,20)}
@@ -1281,6 +1281,10 @@ let backup=false,bkMsg="",pickT="s",gsh="",gi=-1,prog=null,pm="w",pr="all";
 const backupText=()=>(calClean(),JSON.stringify({app:"gym-log",version:1,exported:new Date().toISOString(),xv:1,custom:db.custom,goneX:db.goneX,bkEvery:db.bkEvery,sessions:db.sessions,dur:db.dur,end:db.end,fav:db.fav,gv:2,groups:db.groups,gone:db.gone,theme:db.theme,accent:db.accent,wstep:db.wstep,rest:db.rest,restS:db.restS,restA:db.restA,restN:db.restN,hide:db.hide,off:db.off,ord:db.ord,notes:db.notes,plan:db.plan,tpl:db.tpl,rot:db.rot,rotStart:db.rotStart,auto:db.auto,autoOff:db.autoOff,pauses:db.pauses,body:db.body,height:db.height,sex:db.sex,by:db.by,fatM:db.fatM,food:db.food,cal:db.cal,calGoal:db.calGoal}));
 function setMsg(t){bkMsg=t;const m=document.getElementById("bm");if(m)m.textContent=t}
 function setSave(t){const m=document.getElementById("bs");if(m)m.textContent=t}
+// iPhone-App (Capacitor auf iOS). Die Erweiterung GymExtra kann vibrieren und den Bildschirm anlassen, beides kann die Webansicht dort nicht.
+const IOS=()=>{const C=window.Capacitor;return !!C&&!!C.getPlatform&&C.getPlatform()==="ios"};
+const GX=()=>IOS()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.GymExtra||null;
+const canVib=()=>!!navigator.vibrate||!!GX();
 const bkName=()=>"Gym-Log_"+ymd(new Date())+"_"+nowT().replace(":","-")+".txt";
 let dlApi=null;
 if(window.claude&&window.claude.use)window.claude.use("downloads").then(d=>{dlApi=d}).catch(()=>{});
@@ -1293,7 +1297,7 @@ async function autoBackup(){
   if(!FS||!db.ab||abBusy||db.abTry===t||(db.abLast&&Math.abs(dayDiff(db.abLast,t))<7))return;
   if(!Object.values(db.sessions).some(l=>l.some(exOn))&&!Object.keys(db.body).length&&!Object.keys(db.food).length)return;
   abBusy=true;db.abTry=t;
-  const name=bkName().replace(".txt","_auto.txt"),path="Gym-Log/"+name;
+  const name=bkName().replace(".txt","_auto.txt"),path=(IOS()?"Sicherungen/":"Gym-Log/")+name;
   try{
     await FS.writeFile({path,data:backupText(),directory:"DOCUMENTS",encoding:"utf8",recursive:true});
     db.abLast=t;db.abName=name;db.abErr=false;db.abFiles.push(path);
@@ -1303,7 +1307,7 @@ async function autoBackup(){
 }
 function abHTML(){
   if(!abFS())return '<p class="hint">Dafür brauchst du die neue APK.</p>';
-  let h='<p class="hint">Einmal pro Woche legt die App beim Öffnen eine Textdatei in „Dokumente/Gym-Log“ ab. Die letzten 8 bleiben. Die Dateien liegen auf diesem Handy, schick dir also ab und zu selbst eine Kopie.</p><div class="chips seg" role="group" aria-label="Automatische Sicherung">'
+  let h='<p class="hint">'+(IOS()?'Einmal pro Woche legt die App beim Öffnen eine Textdatei ab. Du findest sie in der App „Dateien“ unter „Auf meinem iPhone“, Gym-Log, Sicherungen. Die letzten 8 bleiben. Löschst du Gym-Log, sind auch diese Dateien weg. Schick dir also ab und zu selbst eine Kopie.':'Einmal pro Woche legt die App beim Öffnen eine Textdatei in „Dokumente/Gym-Log“ ab. Die letzten 8 bleiben. Die Dateien liegen auf diesem Handy, schick dir also ab und zu selbst eine Kopie.')+'</p><div class="chips seg" role="group" aria-label="Automatische Sicherung">'
     +[[1,'An'],[0,'Aus']].map(x=>'<button class="chip" data-act="abt" data-v="'+x[0]+'" aria-pressed="'+(db.ab===!!x[0])+'">'+x[1]+'</button>').join('')+'</div>';
   if(db.ab)h+='<p class="hint" role="status" style="overflow-wrap:anywhere">'+(db.abErr?'Der letzte Versuch hat nicht geklappt. Die App versucht es morgen wieder. Sichere bis dahin von Hand.':db.abLast?'Zuletzt: '+(db.abLast===ymd(new Date())?'heute':fmtLong(db.abLast))+' ('+esc(db.abName)+')':'Noch keine automatische Sicherung.')+'</p>';
   return h;
@@ -1313,7 +1317,8 @@ async function saveTxt(){
   if(C){ // Android-App: in den Ordner Dokumente schreiben, sonst über Teilen
     const FS=C.Filesystem;
     if(!FS)return setSave("Diese App-Version kann noch keine Dateien speichern. Nutze Teilen oder Kopieren.");
-    try{await FS.writeFile({path:name,data:t,directory:"DOCUMENTS",encoding:"utf8"});return done(" im Ordner Dokumente")}catch(e){}
+    // iPhone: gleich das Teilen-Menü mit „In Dateien sichern“, denn der Ordner der App verschwindet mit der App
+    if(!IOS())try{await FS.writeFile({path:name,data:t,directory:"DOCUMENTS",encoding:"utf8"});return done(" im Ordner Dokumente")}catch(e){}
     try{const r=await FS.writeFile({path:name,data:t,directory:"CACHE",encoding:"utf8"});await C.Share.share({title:name,files:[r.uri]});return done("")}
     catch(e){return setSave(/cancel/i.test((e&&e.message)||"")?"Abgebrochen, nichts gespeichert.":"Speichern hat nicht geklappt. Nutze Teilen oder Kopieren.")}
   }
@@ -1467,6 +1472,7 @@ const upOn=()=>!!window.Capacitor&&BUILD.n>0&&/^[\w.-]+\/[\w.-]+$/.test(BUILD.re
 let up={t:0,n:0,url:"",mb:0,txt:"",no:0},upS="",upP=0,upM="",upF=0,upR=0,upL=false;
 try{Object.assign(up,JSON.parse(localStorage.getItem(UK))||{})}catch(e){}
 const upStore=()=>{try{localStorage.setItem(UK,JSON.stringify(up))}catch(e){}};
+// Auf dem iPhone darf eine App sich nicht selbst aktualisieren. Dort zeigt sie nur, dass es eine neue Version gibt.
 const upNew=()=>upOn()&&up.n>BUILD.n&&!!up.url;
 // Nur neu zeichnen, wenn gerade niemand tippt: sonst ginge die Tastatur zu
 function upDraw(){
@@ -1480,13 +1486,13 @@ async function upCheck(m){
   if(m){upS="chk";upM="";upDraw()}
   let e="";const c=typeof AbortController==="function"?new AbortController():null,z=setTimeout(()=>{if(c)c.abort()},15e3);
   try{
-    const r=await fetch("https://api.github.com/repos/"+BUILD.repo+"/releases/latest",{cache:"no-store",...(c?{signal:c.signal}:{})});
+    const r=await fetch("https://api.github.com/repos/"+BUILD.repo+"/releases/"+(IOS()?"tags/iphone":"latest"),{cache:"no-store",...(c?{signal:c.signal}:{})});
     if(r.status===404)e="Auf GitHub ist noch keine Version zu finden. Dein Projekt muss dort öffentlich sein.";
     else if(r.status===403||r.status===429)e="GitHub nimmt gerade keine Anfragen an. Versuche es in einer Stunde noch einmal.";
     else if(!r.ok)e="GitHub antwortet gerade nicht. Versuche es später noch einmal.";
     else{
-      const o=await r.json(),f=(o.assets||[]).find(x=>/\.apk$/i.test(x.name||"")),n=+(/^v(\d+)$/.exec(o.tag_name||"")||[])[1]||0,u=f?String(f.browser_download_url):"";
-      if(!n||!u.startsWith("https://github.com/"))e="Die neueste Version auf GitHub enthält keine APK.";
+      const o=await r.json(),f=(o.assets||[]).find(x=>(IOS()?/\.ipa$/i:/\.apk$/i).test(x.name||"")),n=+(IOS()?/(\d+)$/.exec(o.name||""):/^v(\d+)$/.exec(o.tag_name||"")||[])?.[1]||0,u=f?String(f.browser_download_url):"";
+      if(!n||!u.startsWith("https://github.com/"))e=IOS()?"Die neueste Version auf GitHub ist noch nicht fertig. Versuche es später noch einmal.":"Die neueste Version auf GitHub enthält keine APK.";
       else{up={...up,t:Date.now(),n,url:u,mb:Math.round((f.size||0)/1048576*10)/10,txt:String(o.body||"").trim().slice(0,900)};upStore()}
     }
   }catch(x){e="Keine Verbindung zu GitHub. Prüfe dein Internet und versuche es noch einmal."}
@@ -1513,7 +1519,8 @@ const upDay=t=>{const d=new Date(t);return ymd(d)===ymd(new Date())?"heute, "+St
 function upHTML(){
   const er=upM?'<p class="hint" role="alert">'+esc(upM)+'</p>':'';
   if(upNew())return '<p class="hint">Version '+up.n+(up.mb?', '+dec(up.mb)+' MB':'')+'. Deine Trainings bleiben erhalten.</p>'+(up.txt?'<p class="upn">'+esc(up.txt)+'</p>':'')
-    +(upS==="load"?'<div class="fort" id="upb" style="margin:0"><div><i style="width:'+upP+'%"></i></div><span id="upt" role="status">'+upP+' %</span></div>'
+    +(IOS()?er+'<p class="hint">Installiere sie am PC mit Sideloadly einfach über die alte Version. Lösche die App vorher nicht.</p><button class="btn" data-act="upweb">Datei anzeigen</button>'
+    :upS==="load"?'<div class="fort" id="upb" style="margin:0"><div><i style="width:'+upP+'%"></i></div><span id="upt" role="status">'+upP+' %</span></div>'
     :er+(upR===up.n?'<p class="hint">Fertig geladen. Beim ersten Mal fragt Android, ob Gym-Log Apps installieren darf. Erlaube es und tippe auf „Installieren“.</p>':'')
       +'<button class="primary" style="margin:0" data-act="upgo">'+(upR===up.n?'Installieren':'Herunterladen und installieren')+'</button>'+(upM?'<button class="lnk" data-act="upweb">Im Browser laden</button>':''));
   return er+'<p class="hint">'+(up.t&&!upM?'Du hast die neueste Version. Zuletzt geprüft: '+upDay(up.t)+'.':'Die App prüft zweimal am Tag bei GitHub, ob es eine neue Version gibt.')+'</p><button class="btn" data-act="upchk"'+(upS==="chk"?' disabled':'')+'>'+(upS==="chk"?'Suche läuft …':'Nach Update suchen')+'</button>';
@@ -1547,11 +1554,11 @@ function settings(){
       sRow('kg','Gewicht pro Pfeil',dec(db.wstep)+' kg',()=>'<p class="hint">So viel Gewicht kommt beim Training pro Tipp auf den Pfeil dazu oder geht weg.</p><div class="chips wr" role="group" aria-label="Gewicht pro Pfeil">'
         +STEPS.map(v=>'<button class="chip" data-act="wst" data-w="'+v+'" aria-pressed="'+(db.wstep===v)+'">'+dec(v)+' kg</button>').join('')
         +'</div><div class="bd"><div class="bt">Eigener Schritt (0,1 bis 50 kg)</div><label><input id="wst" inputmode="decimal" value="'+dec(db.wstep)+'" aria-label="Eigener Schritt in kg"><span>kg</span></label></div>'),
-      sRow('rest','Pausentimer',of(RSEC,db.rest),()=>'<p class="hint">Starte die Pause beim Training mit dem Knopf „Pause“ unter den Sätzen.'+(navigator.vibrate?' Am Ende vibriert das Handy.':' Dieses Gerät kann hier nicht vibrieren, schalte dafür den Ton ein.')+'</p>'+seg('Pausentimer','rset','v',RSEC,db.rest)
-        +(db.rest&&LN()&&db.restN?'<button class="btn sm" data-act="rtest">Ausprobieren (10 Sek.)</button><p class="hint" style="margin-bottom:0">Tippe darauf und sperre dein Handy. Kommt nichts an, erlaube in Android unter Apps, Gym-Log, Benachrichtigungen auch Sperrbildschirm und Vibration.</p>':'')),
+      sRow('rest','Pausentimer',of(RSEC,db.rest),()=>'<p class="hint">Starte die Pause beim Training mit dem Knopf „Pause“ unter den Sätzen.'+(canVib()?' Am Ende vibriert das Handy.':' Dieses Gerät kann hier nicht vibrieren, schalte dafür den Ton ein.')+'</p>'+seg('Pausentimer','rset','v',RSEC,db.rest)
+        +(db.rest&&LN()&&db.restN?'<button class="btn sm" data-act="rtest">Ausprobieren (10 Sek.)</button><p class="hint" style="margin-bottom:0">Tippe darauf und sperre dein Handy. '+(IOS()?'Kommt nichts an, öffne die iPhone-Einstellungen, Apps, Gym-Log, Mitteilungen und erlaube dort den Sperrbildschirm.':'Kommt nichts an, erlaube in Android unter Apps, Gym-Log, Benachrichtigungen auch Sperrbildschirm und Vibration.')+'</p>':'')),
       db.rest?sSw('rauto','Pause automatisch starten',db.restA,'Beim Abhaken eines Satzes'):'',
       db.rest?sSw('rsnd','Ton am Ende der Pause',db.restS):'',
-      db.rest&&LN()?sSw('rlock',PL()?'Auf dem Sperrbildschirm zeigen':'Bei gesperrtem Bildschirm melden',db.restN,db.restN&&lnNo?'Noch nicht erlaubt. Erlaube es in Android unter Apps, Gym-Log, Benachrichtigungen.':PL()?'Countdown und Meldung am Ende':''):'',
+      db.rest&&LN()?sSw('rlock',PL()?'Auf dem Sperrbildschirm zeigen':'Bei gesperrtem Bildschirm melden',db.restN,db.restN&&lnNo?(IOS()?'Noch nicht erlaubt. Erlaube es in den iPhone-Einstellungen unter Apps, Gym-Log, Mitteilungen.':'Noch nicht erlaubt. Erlaube es in Android unter Apps, Gym-Log, Benachrichtigungen.'):PL()?'Countdown und Meldung am Ende':''):'',
       sRow('ex','Eigene Übungen',String(db.custom.length||'Keine'),()=>(db.custom.length?db.custom.slice().sort((a,b)=>a.n.localeCompare(b.n,'de')).map(c=>'<div class="rw"><div class="row"><span>'+esc(c.n)+'</span><small>'+(c.g==='Eigene'?'':esc(c.g))+'</small></div><button class="tb" data-act="xed" data-n="'+esc(c.id)+'" aria-label="'+esc(c.n)+' bearbeiten" title="Bearbeiten">'+IC.pen+'</button></div>').join(''):'<p class="hint">Fehlt eine Übung in der Liste? Lege sie hier an.</p>')+'<div class="btns" style="margin-bottom:0"><button class="btn" data-act="xnew" data-from="set">Neue Übung anlegen</button></div>')])
     +sBox('Daten',[
       '<button class="srw" data-act="bk"><span>Jetzt sichern</span><small>'+(db.lastBk?'zuletzt '+(db.lastBk===ymd(new Date())?'heute':fmtLong(db.lastBk)):'noch nie')+'</small>'+IC.fw+'</button>',
@@ -2364,6 +2371,24 @@ function render(){
   if(!sn)goEx="";
   swDraw();restDraw();liveTick();
 }
+// iPhone-App: Zweitkopie der Daten als Datei. iOS darf den Speicher der Webansicht bei Platzmangel leeren, dann holt die App den Stand zurück.
+const ZK={path:"gymlog-stand.json",directory:"LIBRARY",encoding:"utf8"};let zkT=0,zkL="";
+async function zkSave(){
+  const F=IOS()&&abFS();if(!F)return;
+  let t=null;try{t=localStorage.getItem(KEY)}catch(e){}
+  if(!t||t===zkL)return;
+  try{await F.writeFile({...ZK,data:t});zkL=t}catch(e){}
+}
+async function zkInit(){
+  const F=IOS()&&abFS();if(!F)return;
+  let t=null;try{t=localStorage.getItem(KEY)}catch(e){}
+  if(!zkHad&&!Object.keys(db.sessions).length)try{
+    const r=await F.readFile(ZK),o=JSON.parse(r.data);
+    if(o&&o.sessions&&Object.keys(o.sessions).length&&!Object.keys(db.sessions).length){localStorage.setItem(KEY,r.data);location.reload();return}
+  }catch(e){}
+  zkSave();setInterval(zkSave,2e4);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)zkSave()});
+}
 // Zurück-Taste (Android): schließt erst Fenster, dann zurück zum Training, dann App in den Hintergrund
 function goBack(){
   if(exf){exClose();render();return true}
@@ -2441,6 +2466,9 @@ function lnSet(){
     if(!tmr||tmr.over||tmr.k!==k||!await lnAsk(L))return;
     const P=PL();
     if(P){if(!tmr||tmr.over||tmr.k!==k)return;await P.start({end:Math.round(tmr.end),text:restThen(k),then:txt,k,ton:!!db.restS});lnOn=true;return}
+    if(IOS()){ // iPhone kennt keine Kanäle. Ohne Ton: stille Datei, damit das Handy trotzdem vibriert.
+      await L.schedule({notifications:[{id:LID,title:"Pause vorbei",body:txt,sound:db.restS?"pause.wav":"stille.wav",schedule:{at:new Date(tmr.end+1500)}}]});lnOn=true;return;
+    }
     const ch=db.restS?"pauseton":"pause";
     if(!lnCh[ch]){await L.createChannel({id:ch,name:db.restS?"Pausentimer mit Ton":"Pausentimer",description:"Meldet, wenn deine Pause vorbei ist",importance:4,visibility:1,vibration:true,...(db.restS?{}:{sound:"stille.wav"})});lnCh[ch]=1}
     if(!tmr||tmr.over||tmr.k!==k)return;
@@ -2475,7 +2503,7 @@ function restGo(k,ms){
 }
 function restEnd(){tmr=null;rStore();lnOff();restDraw()}
 function restBeep(){
-  try{if(navigator.vibrate)navigator.vibrate([300,150,300])}catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate([300,150,300]);else if(GX())GX().buzz().catch(()=>{})}catch(e){}
   if(db.restS&&actx)try{[0,.25].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain(),n=actx.currentTime+t;o.frequency.value=880;g.gain.setValueAtTime(.25,n);g.gain.exponentialRampToValueAtTime(.001,n+.2);o.connect(g);g.connect(actx.destination);o.start(n);o.stop(n+.2)})}catch(e){}
 }
 // Stoppuhr für Übungen auf Zeit. Es läuft immer nur eine. Gemerkt wird der Startzeitpunkt, deshalb stimmt die Zeit
@@ -2489,6 +2517,7 @@ function swDay(){const t=ymd(new Date());return curD===t||(curD===addDays(t,-1)&
 function swStore(){try{if(sw)localStorage.setItem(SK,JSON.stringify(sw));else localStorage.removeItem(SK)}catch(e){}}
 // Bildschirm anlassen, solange gestoppt wird. Kann das Gerät das nicht, läuft die Uhr trotzdem richtig weiter.
 function swLock(){
+  if(GX()){GX().wach({an:!!sw}).catch(()=>{});return}
   try{
     if(sw&&!swLk&&!document.hidden&&navigator.wakeLock){swLk={};navigator.wakeLock.request("screen").then(l=>{if(!sw){swLk=null;return l.release()}swLk=l;l.addEventListener("release",()=>{swLk=null})}).catch(()=>{swLk=null})}
     else if(!sw&&swLk&&swLk.release){swLk.release().catch(()=>{});swLk=null}
@@ -2822,7 +2851,7 @@ document.addEventListener("change",e=>{
     render();
   }
 });
-bwFix();view=home();linkPlan();autoPlan();applyTheme();nextUp();rem=bkDue();render();autoBackup();upInit();
+bwFix();view=home();linkPlan();autoPlan();applyTheme();nextUp();rem=bkDue();render();autoBackup();upInit();zkInit();
 </script>
 </body>
 </html>
