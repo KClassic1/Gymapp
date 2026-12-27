@@ -1,4 +1,4 @@
 Neu in dieser Version:
-- Glas-Design: durchscheinende Karten auf weichem Farbverlauf, schwebendes Menü und runde Knöpfe. Einschalten unter Einstellungen, Aussehen
-- Gibt es in hell und dunkel, deine Akzentfarbe gilt auch dort
-- Ausgeschaltet sieht die App aus wie bisher
+- Musikleiste (nur Android): zeigt den laufenden Song aus Spotify über dem Menü, mit Pause und nächstem Song
+- Einmal nötig: in Spotify unter Einstellungen, Wiedergabe den „Device Broadcast Status“ einschalten
+- Ausschalten und Anleitung unter Einstellungen, Training, Musikleiste

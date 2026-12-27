@@ -39,6 +39,11 @@
         </provider>
     </application>
 
+    <!-- Musikleiste: Spotify erkennen und öffnen -->
+    <queries>
+        <package android:name="com.spotify.music" />
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

@@ -471,6 +471,24 @@ header.tr>div:first-child{min-width:0}
 #rest .sq{width:52px;padding:0;display:flex;align-items:center;justify-content:center}#rest .sq svg{width:24px;height:24px}
 #rest i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#6BA6F8;transform-origin:left;transition:transform .5s linear}
 #rest.over{background:#1A7034}
+/* Musikleiste (Android): sitzt über dem Menü, der Pausentimer rückt darüber */
+#lied{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:3;max-width:536px;margin:0 auto;display:flex;align-items:center;gap:2px;height:60px;padding:0 6px 0 7px;border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(16,28,38,.16)}
+#lied[hidden]{display:none}
+#lied button{flex:none;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center}
+#lied button svg{width:24px;height:24px}
+#lied .li{flex:1;width:auto;min-width:0;gap:11px;border-radius:12px;justify-content:flex-start;text-align:left}
+#lied .lc{flex:none;width:46px;height:46px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--trk);color:var(--muted)}
+#lied .lc img{width:100%;height:100%;object-fit:cover;display:block}
+#lied .li span{min-width:0;line-height:1.25}
+#lied .li b,#lied .li small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#lied .li b{font-size:15.5px;font-weight:600}
+#lied .li small{font-size:13px;color:var(--muted)}
+.ld main{padding-bottom:172px}
+.ld #rest,.ld #warn{bottom:calc(142px + env(safe-area-inset-bottom,0px))}
+.ld.rst main{padding-bottom:248px}
+.ld.rst input,.ld.rst textarea{scroll-margin-bottom:164px}
+.kb #lied{display:none}
+ol.hint{padding-left:22px}ol.hint li{margin-bottom:4px}
 .kb #rest{bottom:8px}
 .rst main{padding-bottom:180px}
 .rst input,.rst textarea{scroll-margin-bottom:96px}
@@ -612,11 +630,17 @@ html[data-gl]{background:var(--page)}
 :where([data-gl]) #rest i{background:var(--accent)}
 :where([data-gl]) #rest.over{color:#fff}:where([data-gl]) #rest.over p small{color:#D5EBDB}:where([data-gl]) #rest.over button{background:rgba(255,255,255,.2);box-shadow:none}
 :where([data-gl]) #warn{bottom:calc(var(--nb) + 80px);border-radius:22px}
+:where([data-gl]) #lied{left:14px;right:14px;bottom:calc(var(--nb) + 79px);max-width:532px;height:62px;padding:0 8px;border-radius:28px;-webkit-backdrop-filter:blur(9px) saturate(1.6);backdrop-filter:blur(9px) saturate(1.6);background:var(--glass);box-shadow:var(--ge),var(--gu)}
+:where([data-gl]) #lied .lc{border-radius:19px}
+:where([data-gl]) .ld #rest,:where([data-gl]) .ld #warn{bottom:calc(var(--nb) + 149px)}
+:where([data-gl]) .kb #rest{bottom:8px}
+:where([data-gl]) .ld main{padding-bottom:196px}
 :where([data-gl]) .rst main{padding-bottom:210px}
+:where([data-gl]) .ld.rst main{padding-bottom:280px}
 /* Licht beim Antippen */
 :where([data-gl]) .btn:active,:where([data-gl]) .primary:active,:where([data-gl]) .chip:active,:where([data-gl]) .ib:active,:where([data-gl]) .tb:active,:where([data-gl]) .pau:active,:where([data-gl]) nav button:active,:where([data-gl]) #rest button:active{opacity:1;filter:brightness(1.12) saturate(1.1)}
 @media (prefers-reduced-motion:no-preference){:where([data-gl]) .btn,:where([data-gl]) .primary,:where([data-gl]) .ib,:where([data-gl]) .tb,:where([data-gl]) .pau,:where([data-gl]) nav button{transition:transform .16s ease-out}:where([data-gl]) .btn:active,:where([data-gl]) .primary:active,:where([data-gl]) .ib:active,:where([data-gl]) .tb:active,:where([data-gl]) .pau:active,:where([data-gl]) nav button:active{transform:scale(.95)}}
-@media (prefers-reduced-transparency:reduce){:where([data-gl]) nav,:where([data-gl]) #rest{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce){:where([data-gl]) nav,:where([data-gl]) #lied,:where([data-gl]) #rest{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (max-width:379px){:where([data-gl]) .set input{font-size:18px}:where([data-gl]) .set input.lg{font-size:15px}:where([data-gl]) .lst,:where([data-gl]) .box{padding-left:14px;padding-right:14px}}
 @media (max-width:350px){:where([data-gl]) .adr{gap:4px}:where([data-gl]) .adr .add,:where([data-gl]) .pau{font-size:14px;padding:0 6px;letter-spacing:-.02em}:where([data-gl]) h1{font-size:25px}:where([data-gl]) .sh h1{font-size:22px}:where([data-gl]) nav button{font-size:10.5px}:where([data-gl]) .set input{font-size:16px}:where([data-gl]) .seg .chip{font-size:13px}}
 </style>
@@ -624,6 +648,7 @@ html[data-gl]{background:var(--page)}
 <body>
 <main id="app"></main>
 <nav aria-label="Hauptmenü"><button data-act="tab" data-v="train"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M6 7.5v9M18 7.5v9M21 10v4M6 12h12"/></svg></i>Training</button><button data-act="tab" data-v="plan"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg></i>Plan</button><button data-act="tab" data-v="body"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c.4-4.7 2.9-6.8 6.5-6.8s6.1 2.1 6.5 6.8"/></svg></i>Körper</button><button data-act="tab" data-v="set"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.2 5.0L10.5 2.3L13.5 2.3L13.8 5.0L15.7 5.8L17.8 4.1L19.9 6.2L18.2 8.3L19.0 10.2L21.7 10.5L21.7 13.5L19.0 13.8L18.2 15.7L19.9 17.8L17.8 19.9L15.7 18.2L13.8 19.0L13.5 21.7L10.5 21.7L10.2 19.0L8.3 18.2L6.2 19.9L4.1 17.8L5.8 15.7L5.0 13.8L2.3 13.5L2.3 10.5L5.0 10.2L5.8 8.3L4.1 6.2L6.2 4.1L8.3 5.8z"/></svg></i>Einstellungen</button></nav>
+<div id="lied" role="region" aria-label="Musik" hidden></div>
 <div id="rest" hidden></div>
 <div id="sheet" hidden></div>
 <div id="warn" role="alert" hidden>Deine Eingaben werden gerade nicht gespeichert. Der Speicher ist voll oder gesperrt. Sichere deine Daten unter Einstellungen, „Daten sichern“.</div>
@@ -956,6 +981,7 @@ if(!db.gone||typeof db.gone!=="object"||Array.isArray(db.gone))db.gone={};
 if(!["auto","light","dark"].includes(db.theme))db.theme="auto";
 if(typeof db.accent!=="string")db.accent=null;
 if(typeof db.glas!=="boolean")db.glas=false;
+if(typeof db.lied!=="boolean")db.lied=true;
 if(!db.notes||typeof db.notes!=="object")db.notes={};
 if(!db.plan||typeof db.plan!=="object")db.plan={};
 if(!db.tpl||typeof db.tpl!=="object")db.tpl={};
@@ -1653,7 +1679,7 @@ function rev(){
 }
 
 let backup=false,bkMsg="",pickT="s",gsh="",gi=-1,prog=null,pm="w",pr="all";
-const backupText=()=>(calClean(),JSON.stringify({app:"gym-log",version:1,exported:new Date().toISOString(),xv:1,custom:db.custom,beg:db.beg,begz:db.begz,goneX:db.goneX,bkEvery:db.bkEvery,sessions:db.sessions,dur:db.dur,end:db.end,fav:db.fav,gv:2,groups:db.groups,gone:db.gone,theme:db.theme,accent:db.accent,glas:db.glas,wstep:db.wstep,rest:db.rest,restS:db.restS,restA:db.restA,restN:db.restN,hide:db.hide,off:db.off,ord:db.ord,notes:db.notes,plan:db.plan,tpl:db.tpl,rot:db.rot,rotStart:db.rotStart,auto:db.auto,autoOff:db.autoOff,pauses:db.pauses,body:db.body,height:db.height,sex:db.sex,by:db.by,fatM:db.fatM,food:db.food,cal:db.cal,calGoal:db.calGoal}));
+const backupText=()=>(calClean(),JSON.stringify({app:"gym-log",version:1,exported:new Date().toISOString(),xv:1,custom:db.custom,beg:db.beg,begz:db.begz,goneX:db.goneX,bkEvery:db.bkEvery,sessions:db.sessions,dur:db.dur,end:db.end,fav:db.fav,gv:2,groups:db.groups,gone:db.gone,theme:db.theme,accent:db.accent,glas:db.glas,lied:db.lied,wstep:db.wstep,rest:db.rest,restS:db.restS,restA:db.restA,restN:db.restN,hide:db.hide,off:db.off,ord:db.ord,notes:db.notes,plan:db.plan,tpl:db.tpl,rot:db.rot,rotStart:db.rotStart,auto:db.auto,autoOff:db.autoOff,pauses:db.pauses,body:db.body,height:db.height,sex:db.sex,by:db.by,fatM:db.fatM,food:db.food,cal:db.cal,calGoal:db.calGoal}));
 function setMsg(t){bkMsg=t;const m=document.getElementById("bm");if(m)m.textContent=t}
 function setSave(t){const m=document.getElementById("bs");if(m)m.textContent=t}
 // iPhone-App (Capacitor auf iOS). Die Erweiterung GymExtra kann vibrieren und den Bildschirm anlassen, beides kann die Webansicht dort nicht.
@@ -1841,6 +1867,7 @@ function restoreTheme(o){
   if(o.ord)db.ord=okOrd(o.ord);
   if(['auto','light','dark'].includes(o.theme))db.theme=o.theme;
   if(typeof o.glas==='boolean')db.glas=o.glas;
+  if(typeof o.lied==='boolean'&&o.lied!==db.lied){db.lied=o.lied;liedInit()}
   if(o.accent===null)db.accent=null;else if(typeof o.accent==='string'&&/^#[0-9a-f]{6}$/i.test(o.accent))db.accent=o.accent.toUpperCase();
 }
 // Update (nur Android-App): Der Bauvorgang auf GitHub trägt in BUILD Nummer, Projekt und Datum ein und legt jede APK als Release ab.
@@ -1939,6 +1966,7 @@ function settings(){
       db.rest?sSw('rauto','Pause automatisch starten',db.restA,'Beim Abhaken eines Satzes'):'',
       db.rest?sSw('rsnd','Ton am Ende der Pause',db.restS):'',
       db.rest&&LN()?sSw('rlock',PL()?'Auf dem Sperrbildschirm zeigen':'Bei gesperrtem Bildschirm melden',db.restN,db.restN&&lnNo?(IOS()?'Noch nicht erlaubt. Erlaube es in den iPhone-Einstellungen unter Apps, Gym-Log, Mitteilungen.':'Noch nicht erlaubt. Erlaube es in Android unter Apps, Gym-Log, Benachrichtigungen.'):PL()?'Countdown und Meldung am Ende':''):'',
+      LM()?sRow('lied','Musikleiste',liedSt(),liedHTML):'',
       '<button class="srw" data-act="gl"><span>Gruppen<em>Auch alle teilen und einfügen</em></span><small>'+(db.groups.length||'Keine')+'</small>'+IC.fw+'</button>',
       sRow('ex','Eigene Übungen',String(db.custom.length||'Keine'),()=>(db.custom.length?db.custom.slice().sort((a,b)=>a.n.localeCompare(b.n,'de')).map(c=>'<div class="rw"><div class="row"><span>'+esc(c.n)+'</span><small>'+(c.g==='Eigene'?'':esc(c.g))+'</small></div><button class="tb" data-act="xed" data-n="'+esc(c.id)+'" aria-label="'+esc(c.n)+' bearbeiten" title="Bearbeiten">'+IC.pen+'</button></div>').join(''):'<p class="hint">Fehlt eine Übung in der Liste? Lege sie hier an.</p>')+'<div class="btns" style="margin-bottom:0"><button class="btn" data-act="xnew" data-from="set">Neue Übung anlegen</button></div>')])
     +sBox('Daten',[
@@ -3055,6 +3083,58 @@ if(PL()&&LN()){
 }else if(LN()){lnOn=true;if(!tmr||tmr.over)lnOff()}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)restDraw()});
 
+// Musikleiste, nur in der Android-App: Die Erweiterung GymMusik gibt weiter, was Spotify gerade spielt.
+// Zu sehen ist sie, solange Musik läuft, und nach einer Pause noch 10 Minuten zum Weiterhören.
+const LM=()=>!IOS()&&window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.GymMusik||null;
+const lbar=document.getElementById("lied"),LIC={p:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.4v13.2c0 .9 1 1.4 1.700.9l9.600-6.600c.6-.4.6-1.400 0-1.800L9.700 4.500C9 4 8 4.500 8 5.400z"/></svg>',s:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.300" height="14" rx="1.400"/><rect x="13.700" y="5" width="4.300" height="14" rx="1.400"/></svg>',n:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 6.300v11.400c0 1 1.100 1.600 1.900 1l8.300-5.700c.7-.5.7-1.500 0-2L6.900 5.300C6.100 4.700 5 5.300 5 6.300z"/><rect x="16.700" y="5" width="2.700" height="14" rx="1.350"/></svg>',m:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg>'};
+let lied=null,liedT=0,liedU=0,liedL=null;const liedC={};
+// Wie lange die Leiste noch stehen bleibt (ms). Kommt kein Ton aus dem Handy, etwa auf einer Bluetooth-Box mit eigener App, zählt die Länge des Songs.
+function liedMs(){
+  if(!db.lied||!lied||!lied.t)return 0;
+  const a=Date.now()-lied.ts,an=lied.p===undefined?lied.ton:lied.p;
+  if(an&&lied.ton)return 6e4;
+  return (an?(lied.len?Math.max(0,lied.len-lied.pos)+3e4:6e5):6e5)-a;
+}
+function liedDraw(){
+  const ms=liedMs(),on=ms>0,an=on&&(lied.p===undefined?lied.ton:lied.p),img=on&&liedC[lied.id]||"",k=on?JSON.stringify([lied.t,lied.a,!!an,img.length]):"";
+  clearTimeout(liedT);if(on)liedT=setTimeout(liedAsk,Math.min(ms+50,6e4));
+  if(lbar.dataset.k===k)return;
+  lbar.dataset.k=k;lbar.hidden=!on;document.body.classList.toggle("ld",on);
+  lbar.innerHTML=!on?"":'<button class="li" data-act="lopen" aria-label="'+esc(lied.t+(lied.a?" von "+lied.a:""))+', in Spotify öffnen"><i class="lc">'+(img?'<img src="'+esc(img)+'" alt="">':LIC.m)+'</i><span><b>'+esc(lied.t)+'</b><small>'+(lied.a?esc(lied.a)+' · ':'')+'Spotify</small></span></button><button data-act="lpp" aria-label="'+(an?'Musik anhalten':'Musik abspielen')+'">'+(an?LIC.s:LIC.p)+'</button><button data-act="lnext" aria-label="Nächster Song">'+LIC.n+'</button>';
+}
+function liedSet(x){
+  const neu=!lied||!lied.t;clearTimeout(liedU);
+  lied=x&&typeof x==="object"?{t:String(x.t||""),a:String(x.a||""),id:String(x.id||""),len:+x.len||0,pos:+x.pos||0,ts:+x.ts||0,p:typeof x.p==="boolean"?x.p:undefined,ton:!!x.ton,da:x.da!==false}:null;
+  const i=lied&&lied.id;
+  if(i&&liedMs()>0&&liedC[i]===undefined&&/^spotify:(track|episode):/.test(i)){ // Cover einmal je Song holen, ohne Netz bleibt die Note stehen
+    const l=Object.keys(liedC);if(l.length>30)delete liedC[l[0]];liedC[i]="";
+    LM().bild({id:i}).then(b=>{if(b&&/^data:image\//.test(b.src)){liedC[i]=b.src;liedDraw()}}).catch(()=>{setTimeout(()=>{if(!liedC[i])delete liedC[i]},3e4)});
+  }
+  liedDraw();
+  if(neu&&lied&&lied.t&&view==="set"&&stO==="lied")render();
+}
+const liedAsk=()=>{const P=LM();if(P&&db.lied)P.state().then(liedSet).catch(()=>{})};
+// Der Knopf springt sofort um. Meldet Spotify nichts zurück, gilt nach 2,5 Sekunden wieder der echte Stand.
+function liedPP(){
+  if(!lied)return;const an=lied.p===undefined?lied.ton:lied.p;
+  lied={...lied,p:!an,ts:Date.now()};liedDraw();
+  LM().taste({t:an?"pause":"play"}).catch(()=>{});clearTimeout(liedU);liedU=setTimeout(liedAsk,2500);
+}
+function liedNext(){LM().taste({t:"next"}).catch(()=>{});clearTimeout(liedU);liedU=setTimeout(liedAsk,2500)}
+function liedInit(){
+  const P=LM();if(!P)return;
+  if(!db.lied){P.stop().catch(()=>{});lied=null;liedDraw();return}
+  if(!liedL)liedL=P.addListener("song",x=>{if(db.lied)liedSet(x)});
+  P.start().then(x=>{if(db.lied)liedSet(x)}).catch(()=>{});
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)liedAsk()});
+const liedSt=()=>!db.lied?'Aus':lied&&!lied.da?'Spotify fehlt':lied&&lied.t?'An':'Wartet auf Spotify';
+const liedHTML=()=>sSw('lan','Song aus Spotify zeigen',db.lied,'Mit Pause und nächstem Song, solange Musik läuft')
+  +(!db.lied?'':lied&&!lied.da?'<p class="hint" style="margin-bottom:0">Spotify ist auf diesem Handy nicht installiert.</p>'
+    :(lied&&lied.t?'<p class="hint">Verbunden. Zuletzt gemeldet: '+esc(lied.t)+(lied.a?' von '+esc(lied.a):'')+'.</p>'
+      :'<p class="hint">Spotify verrät den Song erst, wenn du es dort einmal erlaubst:</p><ol class="hint"><li>Öffne in Spotify die Einstellungen, dann „Wiedergabe“.</li><li>Schalte „Device Broadcast Status“ ein. Auf Deutsch heißt der Schalter ähnlich wie „Geräteübertragungsstatus“.</li><li>Starte einen Song und komm zurück.</li></ol>')
+    +'<button class="btn sm" data-act="lopen">Spotify öffnen</button><p class="hint" style="margin-bottom:0">Titel und Künstler bleiben auf dem Handy. Nur das Cover lädt die App bei Spotify.</p>');
+
 const vMax={};
 function kbCheck(){
   const h=window.visualViewport?window.visualViewport.height:innerHeight,w=innerWidth,t=document.activeElement;
@@ -3085,6 +3165,9 @@ document.addEventListener("click",e=>{
   if(a==="rtest"){restGo("test",1e4);return}
   if(a==="pau"){if(l[i]){const r=!!sw;swStop();restGo(cur+"|"+l[i].ex+"|p");if(r)render()}return}
   if(a==="rend"){restEnd();return}
+  if(a==="lpp"){liedPP();return}
+  if(a==="lnext"){liedNext();return}
+  if(a==="lopen"){LM().oeffnen().catch(()=>{});return}
   if(a==="wshare"){shareWeek();return}
   if(a==="sshare"){shareSes();return}
   wbMsg=abMsg="";let abGo=false;
@@ -3126,6 +3209,7 @@ document.addEventListener("click",e=>{
   else if(a==="rsnd"){db.restS=b.dataset.v==="1";save()}
   else if(a==="theme"){db.theme=b.dataset.t;save();applyTheme()}
   else if(a==="glas"){db.glas=b.dataset.v==="1";save();applyTheme()}
+  else if(a==="lan"){db.lied=b.dataset.v==="1";save();liedInit()}
   else if(a==="acc"){db.accent=b.dataset.c||null;save();applyTheme()}
   else if(a==="pnav"){armed=null;planMsg="";planW=+b.dataset.n?addDays(planW,7*(+b.dataset.n)):weekOf(ymd(new Date()))}
   else if(a==="prest"){const tp=planM==="tpl",dd=+b.dataset.d,W=tp?db.tpl:(db.plan[planW]||(db.plan[planW]={})),k=dd+"-rest";if(W[k]){if(!fillGo(dd)){delete W[k];planMsg=""}}else if(!SL.some(x=>W[dd+"-"+x[0]]))W[k]={rest:true};if(!tp&&!Object.keys(W).length)dropWeek(planW);psl=null;save()}
@@ -3341,7 +3425,7 @@ document.addEventListener("change",e=>{
     render();
   }
 });
-bwFix();view=home();linkPlan();autoPlan();applyTheme();nextUp();rem=bkDue();render();autoBackup();upInit();zkInit();
+bwFix();view=home();linkPlan();autoPlan();applyTheme();nextUp();rem=bkDue();render();autoBackup();upInit();zkInit();liedInit();
 </script>
 </body>
 </html>
