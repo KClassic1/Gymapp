@@ -1,4 +1,4 @@
 Neu in dieser Version:
-- Anfängermodus: erklärt alle 247 eingebauten Übungen und worauf du bei der Ausführung achten solltest. Einschalten unter Einstellungen, Training
-- Die Erklärung steht beim Training direkt unter dem Namen der Übung. Kennst du sie schon, klappst du sie ein
-- Auch beim Auswählen einer Übung siehst du kurz, wie sie geht
+- Glas-Design: durchscheinende Karten auf weichem Farbverlauf, schwebendes Menü und runde Knöpfe. Einschalten unter Einstellungen, Aussehen
+- Gibt es in hell und dunkel, deine Akzentfarbe gilt auch dort
+- Ausgeschaltet sieht die App aus wie bisher
