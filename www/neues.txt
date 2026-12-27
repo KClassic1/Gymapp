@@ -1,4 +1,4 @@
 Neu in dieser Version:
-- Beim Öffnen schaut die App zuerst nach einem Update
-- Gibt es eines, kommt ein Fenster, aus dem du direkt aktualisieren kannst
-- „Später“ blendet es bis morgen aus, mitten im Training kommt es nie
+- Rückblick: eigenen Zeitraum auswählen. Tippe auf das Kalender-Symbol neben „Lifetime“
+- Von und Bis frei wählen, dazu Schnellwahl für 7, 30, 90 Tage und 1 Jahr
+- Vergleich mit dem gleich langen Zeitraum davor

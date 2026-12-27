@@ -234,6 +234,16 @@ main,.sheet{overflow-wrap:break-word}
 .rn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px}
 .rn h2{flex:1;text-align:center}
 .sec{margin:8px 0 10px}
+/* Eigener Zeitraum: Pfeil, Von, Bis, Pfeil in einer Zeile. Das ganze Feld öffnet den Kalender. */
+.seg .chip.ci{flex:0 0 auto;padding:0 8px;display:flex;align-items:center;justify-content:center}.seg .chip.ci svg{width:20px;height:20px}
+.oz{display:flex;align-items:center;gap:4px;margin:4px 0 10px}.oz .x{flex:none}
+.oq{display:flex;gap:6px;margin:0 0 14px}.oq .chip{flex:1 1 0;min-width:0;padding:0 2px;white-space:nowrap}
+.oz label{position:relative;flex:1;min-width:0}
+.oz input[type=date]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;padding:0 4px;height:44px;text-align:center;font-size:15px;font-weight:600}
+.oz input::-webkit-date-and-time-value{text-align:center}
+.oz input::-webkit-datetime-edit{display:flex;justify-content:center;padding:0}
+.oz input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+@media (max-width:350px){.oz input[type=date]{font-size:13.5px}.oz .x{width:32px}.seg .chip.ci{padding:0 4px}.oq .chip{font-size:14px}}
 .bars{display:flex;gap:3px;align-items:flex-end;margin-bottom:22px}
 .col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end}
 .bar{background:var(--accent);border-radius:2px 2px 0 0}
@@ -584,7 +594,7 @@ html[data-gl]{background:var(--page)}
 :where([data-gl]) .mn{border-radius:24px;padding:8px;background:var(--solid);box-shadow:var(--ge),var(--gu)}
 :where([data-gl]) .mn button{border-radius:17px}
 /* Knöpfe: gefüllt mit Lichtkante, sonst Glas */
-:where([data-gl]) .primary,:where([data-gl]) .btn.pri,:where([data-gl]) .chips:not(.seg) .chip[aria-pressed=true],:where([data-gl]) .wks [aria-pressed=true],:where([data-gl]) .tb.sv:not(:disabled){background:linear-gradient(165deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent) 60%);border-color:transparent;box-shadow:inset 0 1px 0 var(--gh),0 6px 16px rgba(30,50,120,.2)}
+:where([data-gl]) .primary,:where([data-gl]) .btn.pri,:where([data-gl]) .chips:not(.seg) .chip[aria-pressed=true],:where([data-gl]) .oq .chip[aria-pressed=true],:where([data-gl]) .wks [aria-pressed=true],:where([data-gl]) .tb.sv:not(:disabled){background:linear-gradient(165deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent) 60%);border-color:transparent;box-shadow:inset 0 1px 0 var(--gh),0 6px 16px rgba(30,50,120,.2)}
 :where([data-gl]) .rw .btn.pri{background:color-mix(in srgb,var(--accent) 15%,transparent);box-shadow:var(--ge)}
 :where([data-gl]) .hero .primary{background:linear-gradient(165deg,color-mix(in srgb,var(--gc) 86%,#fff),var(--gc) 60%)}
 :where([data-gl]) .primary{border-radius:28px}
@@ -1096,6 +1106,7 @@ share:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.500
 paste:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.500H5.500V20.500h13V4.500H15M9 3h6v3.500H9zM12 10v6.500M9.200 13.800L12 16.600l2.800-2.800"/></svg>',
 play:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.5 6v12l9.5-6z"/></svg>',
 stop:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect fill="currentColor" x="7" y="7" width="10" height="10" rx="1"/></svg>',
+range:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4M8.500 15.300h7M10 13.600l-1.800 1.700 1.800 1.700M14 13.600l1.800 1.700-1.800 1.700"/></svg>',
 fw:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
 more:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></g></svg>',
 add:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
@@ -1128,7 +1139,7 @@ function wake(){
   if(curD===openD&&(db.sessions[cur]||[]).length&&Date.now()-lastUse<108e5)return;
   if(calD===openD){calClean();calD=t}
   if(bodyForm&&JSON.stringify(bodyForm)===JSON.stringify(formFor(openD)))bodyForm=null;
-  if(revD===openD)revD=t;if(planW===weekOf(openD))planW=weekOf(t);
+  if(revD===openD)revD=t;if(ownB===openD)ownSet(ownN(),t);if(planW===weekOf(openD))planW=weekOf(t);
   if(planM==='mon')selDay(selD===openD?t:selD);
   if(curD===openD)pickDay(t);
   autoPlan();openD=t;if(!(picker||srt||pz||gsh||prog||psl||rpk||wz||exf))rem=bkDue();render();autoBackup();
@@ -1419,10 +1430,15 @@ let revM="week",revD=ymd(new Date());
 const pd=s=>new Date(s+"T12:00:00");
 const nf=n=>(Math.round(n*10)/10).toLocaleString("de-DE");
 const MON=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
-const bucketOf=d=>revM==="year"?d.slice(0,7):revM==="all"?d.slice(0,4):d;
+// Eigener Zeitraum im Rückblick: von ownA bis ownB, beide Tage zählen mit. Am Anfang die letzten 30 Tage.
+let ownA="",ownB="";
+const ownN=()=>Math.round((pd(ownB)-pd(ownA))/864e5)+1,ownSet=(n,b)=>{ownB=b;ownA=addDays(b,1-n)};
+const ownU=()=>{const n=ownN();return n<=31?"d":n<=190?"w":n<=400?"m":"y"}; // Balken je Tag, Woche, Monat oder Jahr
+const bucketOf=d=>{const u=revM==="own"?ownU():revM==="year"?"m":revM==="all"?"y":"d";return u==="y"?d.slice(0,4):u==="m"?d.slice(0,7):u==="w"?weekOf(d):d};
 const fmtDur=m=>m<60?m+" Min.":Math.floor(m/60)+":"+String(m%60).padStart(2,"0")+" Std.";
 const fmtMin=m=>{m=Math.round(m);return m<60?m+" Min.":Math.floor(m/60)+" Std. "+(m%60)+" Min."};
 function shift(n){
+  if(revM==="own"){const l=ownN();ownSet(l,addDays(ownB,n*l));return}
   const d=pd(revD);
   if(!n)revD=ymd(new Date());
   else if(revM==="year")revD=ymd(new Date(d.getFullYear()+n,0,1,12));
@@ -1431,6 +1447,7 @@ function shift(n){
   else{d.setDate(d.getDate()+n*(revM==="week"?7:1));revD=ymd(d)}
 }
 function revRange(){
+  if(revM==="own"){if(!ownB)ownSet(30,ymd(new Date()));return [pd(ownA),pd(ownB)]}
   const d=pd(revD);let a=new Date(d),b=new Date(d);
   if(revM==="week"){a.setDate(d.getDate()-(d.getDay()+6)%7);b=new Date(a);b.setDate(a.getDate()+6)}
   else if(revM==="month"){a=new Date(d.getFullYear(),d.getMonth(),1,12);b=new Date(d.getFullYear(),d.getMonth()+1,0,12)}
@@ -1453,6 +1470,10 @@ function stats(A,B){
   return T;
 }
 function volNote(v){
+  if(revM==="own"){ // gleich langer Zeitraum direkt davor, bei noch laufendem Zeitraum nur bis zum gleichen Tag
+    const t=ymd(new Date()),l=ownN(),a=addDays(ownA,-l),run=ownA<=t&&ownB>t,p=ownA>t?0:stats(a,run?addDays(a,Math.round((pd(t)-pd(ownA))/864e5)):addDays(ownA,-1)).vol,pc=p?Math.round((v-p)/p*100):0;
+    return !p?(run||!v?"":"Davor kein Volumen zum Vergleichen"):(pc>0?"+":pc<0?"−":"±")+Math.abs(pc)+" % "+(l===1?"zum Tag davor":"zu den "+l+" Tagen davor")+(run?" (bis heute)":"");
+  }
   if(!["week","month","year"].includes(revM))return "";
   const o=revD,d=pd(o),L={week:["zur Vorwoche","Vorwoche"],month:["zum Vormonat","Vormonat"],year:["zum Vorjahr","Vorjahr"]}[revM];
   if(revM==="week")d.setDate(d.getDate()-7);else if(revM==="month")d.setMonth(d.getMonth()-1,1);else d.setFullYear(d.getFullYear()-1,0,1);
@@ -1559,8 +1580,8 @@ async function sesImage(){
   return c;
 }
 function musHTML(T,a,b){
-  const m=musCount(T),t=ymd(new Date()),B=ymd(b),full=revM!=="day"&&(B<=t||revM==="year"||revM==="all"),free=FREE;
-  if(full&&(revM==="week"||revM==="month"))musCount(stats(addDays(B,-55),B)).forEach((_,g)=>{if(!m.has(g)&&!free.includes(g))m.set(g,0)});
+  const m=musCount(T),t=ymd(new Date()),B=ymd(b),full=revM!=="day"&&(revM!=="own"||ownN()>6)&&(B<=t||revM==="year"||revM==="all"),free=FREE;
+  if(full&&(revM==="week"||revM==="month"||(revM==="own"&&ownN()<63)))musCount(stats(addDays(B,-55),B)).forEach((_,g)=>{if(!m.has(g)&&!free.includes(g))m.set(g,0)});
   const l=[...m].sort((x,y)=>y[1]-x[1]),mx=Math.max(1,...l.map(x=>x[1])),lo=x=>full&&!free.includes(x[0])&&x[1]*3<mx;
   return '<section class="box"><h2>Sätze pro Muskelgruppe</h2><div class="mu">'+l.map(x=>'<span>'+x[0]+'</span><div'+(lo(x)?' class="lo"':'')+'><i style="width:'+Math.round(x[1]/mx*100)+'%"></i></div><b>'+x[1]+'</b>').join('')+'</div>'
     +'<p class="hint">Gezählt wird die Hauptmuskelgruppe jeder Übung.'+(l.some(lo)?' Orange: weniger als ein Drittel deiner stärksten Gruppe.':revM==="week"&&!full?' Was zu kurz kommt, markiert die App am Ende der Woche orange.':revM==="month"&&!full?' Was zu kurz kommt, markiert die App am Ende des Monats orange.':'')+'</p></section>';
@@ -1644,6 +1665,12 @@ function heatHTML(){
   return '<section class="box"><h2>Deine letzten 6 Monate</h2><div class="hmm" aria-hidden="true">'+ml+'</div><div class="hm" role="img" aria-label="Trainingskalender: '+n+(n===1?' Trainingstag':' Trainingstage')+' in 26 Wochen">'+c+'</div><div class="hf">'
     +(hD?'<span role="status">'+fmtDate(hD)+': '+(T[hD]?T[hD]+(T[hD]===1?' Satz':' Sätze'):'kein Training')+'</span>'+(T[hD]?'<button class="lnk" data-act="hgo" style="margin:0">Tag ansehen</button>':''):'<span>'+n+(n===1?' Trainingstag':' Trainingstage')+'</span><span class="hl" aria-hidden="true">wenig <i class="l1"></i><i class="l2"></i><i class="l3"></i> viel</span>')+'</div></section>';
 }
+const OWQ=[[7,"7 Tage"],[30,"30 Tage"],[90,"90 Tage"],[365,"1 Jahr"]];
+function ownHTML(){
+  const n=ownN(),t=ymd(new Date()),f=(k,l,v)=>'<label><input type="date" data-own="'+k+'" value="'+v+'" min="2000-01-01" max="2100-12-31" required aria-label="'+l+'"></label>',p=n===1?'1 Tag':n+' Tage';
+  return '<div class="oz"><button class="x" data-act="rnav" data-n="-1" aria-label="'+p+' zurück">‹</button>'+f('a','Von',ownA)+'<span aria-hidden="true">–</span>'+f('b','Bis',ownB)+'<button class="x" data-act="rnav" data-n="1" aria-label="'+p+' weiter">›</button></div>'
+    +'<div class="oq" role="group" aria-label="Letzte">'+OWQ.map(x=>'<button class="chip" data-act="ownq" data-n="'+x[0]+'" aria-pressed="'+(ownB===t&&n===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
+}
 function rev(){
   const [a,b]=revRange(),T=stats(ymd(a),ymd(b));
   const title=revM==="day"?a.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})
@@ -1651,12 +1678,12 @@ function rev(){
     :revM==="year"?String(a.getFullYear()):revM==="all"?"Seit "+a.toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"}):a.toLocaleDateString("de-DE",{month:"long",year:"numeric"});
   let h='<header class="stk">'+backB('tab','Zurück zum Training',' data-v="train"')+'<h1>Rückblick</h1></header><div class="chips seg" role="group" aria-label="Zeitraum">'
     +[["day","Tag"],["week","Woche"],["month","Monat"],["year","Jahr"],["all","Lifetime"]].map(m=>'<button class="chip" data-act="mode" data-m="'+m[0]+'" aria-pressed="'+(revM===m[0])+'">'+m[1]+'</button>').join("")
-    +'</div>'
-    +'<div class="rn"><button class="x" data-act="rnav" data-n="-1" aria-label="Zurück"'+(revM==="all"?" hidden":"")+'>‹</button><h2>'+title+'</h2><button class="x" data-act="rnav" data-n="1" aria-label="Weiter"'+(revM==="all"?" hidden":"")+'>›</button></div>'+(revM!=="all"&&(ymd(new Date())<ymd(a)||ymd(new Date())>ymd(b))?'<div class="chips wr" style="justify-content:center"><button class="chip" data-act="rnav" data-n="0">Heute</button></div>':'');
+    +'<button class="chip ci" data-act="mode" data-m="own" aria-label="Eigener Zeitraum" title="Eigener Zeitraum" aria-pressed="'+(revM==="own")+'">'+IC.range+'</button></div>'
+    +(revM==="own"?ownHTML():'<div class="rn"><button class="x" data-act="rnav" data-n="-1" aria-label="Zurück"'+(revM==="all"?" hidden":"")+'>‹</button><h2>'+title+'</h2><button class="x" data-act="rnav" data-n="1" aria-label="Weiter"'+(revM==="all"?" hidden":"")+'>›</button></div>'+(revM!=="all"&&(ymd(new Date())<ymd(a)||ymd(new Date())>ymd(b))?'<div class="chips wr" style="justify-content:center"><button class="chip" data-act="rnav" data-n="0">Heute</button></div>':''));
   if(!T.sets)return h+'<p class="empty">In diesem Zeitraum ist kein Training eingetragen.</p>'+(revM==="day"||!pOn('r-he')?'':heatHTML());
   const P={},tiles=[[T.ses,"Einheiten"],[T.min?fmtMin(T.min):"–","Trainingszeit"],[T.sets,"Sätze"],[nf(T.reps),"Wiederholungen"],[T.vol>=10000?nf(T.vol/1000)+" t":nf(T.vol)+" kg","Volumen",volNote(T.vol)]];
   if(T.sec){const s=Math.round(T.sec);tiles.push([s<60?s+" Sek.":Math.floor(s/60)+" Min."+(s%60?" "+s%60+" Sek.":""),"Übungszeit"])}
-  if(revM!=="day")tiles.splice(1,0,[Object.keys(T.days).length,"Trainingstage"]);
+  if(revM!=="day")tiles.splice(1,0,[Object.keys(T.days).length,"Trainingstage",revM==="own"?"von "+ownN()+(ownN()===1?" Tag":" Tagen"):""]);
   if(revM==="week"&&pOn('r-wb')){P['r-wb']=weekCard();const no=["Einheiten","Sätze"];for(let i=tiles.length-1;i>=0;i--)if(no.includes(tiles[i][1]))tiles.splice(i,1)}
   if(pOn('r-ti'))P['r-ti']='<div class="tiles">'+tiles.map(t=>'<div class="tile"><b>'+t[0]+'</b><span>'+t[1]+'</span>'+(t[2]?'<small>'+t[2]+'</small>':'')+'</div>').join("")+'</div>';
   if(pOn('r-kk'))P['r-kk']=kkHTML(T);
@@ -1665,11 +1692,15 @@ function rev(){
   if(revM!=="day"&&pOn('r-he'))P['r-he']=heatHTML();
   if(revM!=="day"&&pOn('r-ba')){
     const bks=[];
-    if(revM==="year")for(let m=1;m<=12;m++)bks.push([a.getFullYear()+"-"+String(m).padStart(2,"0"),MON[m-1]]);
+    const u=revM==="own"?ownU():"",A=ymd(a),B=ymd(b);
+    if(u==="w")for(let d=weekOf(A);d<=B;d=addDays(d,7))bks.push([d,isoWeek(pd(d))]);
+    else if(u==="m")for(let d=new Date(a.getFullYear(),a.getMonth(),1,12);d<=b;d.setMonth(d.getMonth()+1))bks.push([ymd(d).slice(0,7),MON[d.getMonth()]]);
+    else if(u==="y"){const y=Object.keys(T.bk).sort();for(let i=+y[0];i<=+y[y.length-1];i++)bks.push([""+i,""+i])}
+    else if(revM==="year")for(let m=1;m<=12;m++)bks.push([a.getFullYear()+"-"+String(m).padStart(2,"0"),MON[m-1]]);
     else if(revM==="all")for(let y=a.getFullYear();y<=b.getFullYear();y++)bks.push([""+y,""+y]);
     else for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1))bks.push([ymd(d),revM==="week"?d.toLocaleDateString("de-DE",{weekday:"short"}).slice(0,2):d.getDate()]);
     const mx=Math.max(1,...bks.map(k=>T.bk[k[0]]||0));
-    P['r-ba']='<h2 class="sec">Sätze pro '+(revM==="year"?"Monat":revM==="all"?"Jahr":"Tag")+'</h2><div class="bars">'+bks.map(([k,lb])=>{
+    P['r-ba']='<h2 class="sec">Sätze pro '+(u==="w"?"Kalenderwoche":revM==="year"||u==="m"?"Monat":revM==="all"||u==="y"?"Jahr":"Tag")+'</h2><div class="bars">'+bks.map(([k,lb])=>{
       const n=T.bk[k]||0;
       return '<div class="col" title="'+k+': '+n+' Sätze"><div class="bar'+(n?'':' z')+'" style="height:'+(n?Math.max(6,Math.round(n/mx*72)):2)+'px"></div><small>'+lb+'</small></div>';
     }).join("")+'</div>';
@@ -3280,7 +3311,8 @@ document.addEventListener("click",e=>{
   else if(a==="px"){prog=null}
   else if(a==="pmet"){pm=b.dataset.m}
   else if(a==="prng"){pr=b.dataset.r}
-  else if(a==="mode"){revM=b.dataset.m}
+  else if(a==="mode"){revM=b.dataset.m;if(revM==="own"&&!ownB)ownSet(30,ymd(new Date()))}
+  else if(a==="ownq"){ownSet(+b.dataset.n,ymd(new Date()))}
   else if(a==="rnav"){shift(+b.dataset.n)}
   else if(a==="bk"){backup=true;bkMsg="";armed=null}
   else if(a==="bkx"){backup=false;armed=null}
@@ -3426,6 +3458,9 @@ document.addEventListener("change",e=>{
   else if(t.dataset.bd==="ht"||t.dataset.bd==="y"){const y=t.dataset.bd==="y",v=y?Math.round(num(t.value)):num(t.value),good=y?(v>=thisY()-100&&v<=thisY()-18):(v>=100&&v<=250);
     hMsg=t.value.trim()&&!good?(y?"Geburtsjahr: bitte ein Jahr zwischen "+(thisY()-100)+" und "+(thisY()-18)+" eintragen (die Formeln gelten für Erwachsene).":"Körpergröße: bitte einen Wert zwischen 100 und 250 cm eintragen."):"";render()}
   else if(t.id==="date"&&t.value){pickDay(t.value);render()}
+  else if(t.dataset.own){ // beim Tippen am PC kommen auch halbe Jahreszahlen an, die zählen noch nicht
+    const v=t.value;if(!v){render();return}if(v<"2000-01-01"||v>"2100-12-31")return;
+    if(t.dataset.own==="a"){ownA=v;if(ownB<v)ownB=v}else{ownB=v;if(ownA>v)ownA=v}render()}
   else if(t.id==="wst"){const v=Math.round(num(t.value)*100)/100;if(okStep(v)){db.wstep=v;save()}render()}
   else if(t.id==="hue"){render()}
   else if(t.id==="tend"){if(t.value)db.end[cur]=t.value;else delete db.end[cur];db.autoE=null;save();render()}

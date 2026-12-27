@@ -1,0 +1,41 @@
+name: IPA bauen (wird von „iPhone-App bauen“ aufgerufen)
+
+on:
+  workflow_call:
+    inputs:
+      mac:
+        type: string
+        required: true
+
+jobs:
+  bauen:
+    runs-on: ${{ inputs.mac }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Versionsnummer eintragen
+        run: |
+          NR=$GITHUB_RUN_NUMBER
+          echo "NR=$NR" >> "$GITHUB_ENV"
+          sed -i '' "s|/\*BUILD\*/{[^}]*}|/*BUILD*/{n:$NR,repo:\"$GITHUB_REPOSITORY\",d:\"$(date +%F)\"}|" www/index.html
+          grep -qF "{n:$NR,repo:\"$GITHUB_REPOSITORY\"" www/index.html
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: App bauen (ohne Unterschrift, die kommt beim Installieren mit der eigenen Apple-ID dazu)
+        run: |
+          set -o pipefail
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CURRENT_PROJECT_VERSION=$NR MARKETING_VERSION=1.$NR build 2>&1 | xcbeautify --quieter
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/ && zip -qry Gym-Log.ipa Payload
+          plutil -p Payload/App.app/Info.plist; ls Payload/App.app Payload/App.app/Frameworks; ls -la Gym-Log.ipa
+      - name: Bereitstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Vorabversion, damit die Android-App weiter nur ihre eigenen Versionen als neueste sieht
+          gh release view iphone >/dev/null 2>&1 || gh release create iphone --prerelease --latest=false --target "$GITHUB_SHA" --title "Gym-Log iPhone" --notes "Erste Version"
+          gh release upload iphone Gym-Log.ipa --clobber
+          gh release edit iphone --prerelease --latest=false --title "Gym-Log iPhone $NR" --notes-file www/neues.txt
