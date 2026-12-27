@@ -65,6 +65,13 @@ input[type=date],input[type=time],input[type=number]{background:var(--surface);b
 .run .swb i{background:var(--accent);color:var(--on-accent)}
 .run .stp{display:none}
 .run label{margin-right:46px}
+/* Anfängermodus */
+.inf{background:var(--bg);border-radius:14px;margin:0 0 12px}
+.ifb{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 12px;background:none;border:0;color:var(--ink);font-size:15px;font-weight:600;text-align:left}
+.ifb span{flex:1}.ifb svg{flex:none;width:20px;height:20px;color:var(--accent)}.ifb svg:last-child{color:var(--muted);transition:transform .2s}.ifb[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.inf p{margin:0;padding:0 12px 10px;font-size:15px;line-height:1.45;color:var(--ink);hyphens:auto;hyphenate-limit-chars:10 4 4}
+.inf p+p{padding-bottom:13px}.inf p b{font-weight:600}
+.row.bi{flex-wrap:wrap;gap:2px 12px}.row.bi>span{flex:1}.row em.pi{flex:0 0 100%;font-style:normal;font-size:14px;line-height:1.4;color:var(--muted);font-weight:400;hyphens:auto;hyphenate-limit-chars:10 4 4}
 /* Gruppen teilen und einfügen */
 .gpr{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:0;border-radius:16px;box-shadow:var(--sh);padding:14px;margin-bottom:10px;font:inherit}
 .gpr>i{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--ring);color:transparent;margin-top:1px}
@@ -534,6 +541,256 @@ const GROUPS={
 "Ganzkörper":"Power Clean|Umsetzen und Stoßen|Reißen|Kurzhantel-Snatch|Kettlebell Swings|Turkish Get-up|Thrusters|Man Makers|Wall Balls|Medizinball-Slams|Schlittenschieben|Battle Ropes|Box Jumps|Bear Crawl|Burpees"
 };
 // Frühere Muskelgruppen: Waden gehören seit Dezember 2026 zu den Beinen
+// Anfängermodus: pro eingebauter Übung eine Zeile „Name::so geht es::darauf achten“
+const INFT=`Bankdrücken (Langhantel)::Leg dich auf die Bank, Füße fest am Boden, Griff etwas breiter als die Schultern. Senke die Stange zur unteren Brust und drück sie wieder hoch.::Schulterblätter zusammenziehen und Handgelenke gerade halten. Die Stange nicht auf der Brust abprallen lassen. Bei schwerem Gewicht nur mit Ablage oder Helfer.
+Schrägbankdrücken (Langhantel)::Stell die Bank auf etwa 30 Grad. Senke die Stange zur oberen Brust und drück sie gerade nach oben. Trainiert vor allem die obere Brust.::Bank nicht zu steil stellen, sonst arbeiten nur die Schultern. Rücken und Po bleiben auf der Bank.
+Negativbankdrücken::Die Bank ist nach unten geneigt, die Beine sind fixiert. Senke die Stange zur unteren Brust und drück sie wieder hoch.::Beine gut einhaken und die Stange von einem Helfer geben lassen. Aufhören, wenn dir vom Kopf-unten-Liegen schwindelig wird.
+Bankdrücken (Kurzhantel)::Leg dich mit zwei Kurzhanteln auf die Bank. Senke sie seitlich neben die Brust und drück sie nach oben zusammen.::Beide Seiten gleichmäßig bewegen und nur so tief gehen, wie es sich in der Schulter gut anfühlt. Hanteln zum Ablegen erst auf die Oberschenkel nehmen.
+Schrägbankdrücken (Kurzhantel)::Bank auf etwa 30 Grad. Senke die Hanteln neben die obere Brust und drück sie nach oben.::Schulterblätter an die Bank drücken, kein starkes Hohlkreuz. Langsam ablassen, nicht fallen lassen.
+Negativbankdrücken (Kurzhantel)::Auf der nach unten geneigten Bank senkst du zwei Hanteln neben die untere Brust und drückst sie nach oben.::Beine gut fixieren. Lass dir die Hanteln anreichen, wenn sie schwer sind.
+Bankdrücken (Multipresse)::Wie Bankdrücken, aber die Stange läuft in einer Schiene. Lege die Bank so, dass die Stange auf Höhe der unteren Brust ankommt.::Erst prüfen, ob die Bank richtig steht. Sicherungsstopper knapp über Brusthöhe einstellen und am Ende die Haken eindrehen.
+Schrägbankdrücken (Multipresse)::Bank auf etwa 30 Grad unter die Schiene stellen. Senke die Stange zur oberen Brust und drück sie hoch.::Die Unterarme stehen unten senkrecht. Stopper einstellen und die Schultern nicht zu den Ohren ziehen.
+Floor Press::Bankdrücken auf dem Boden: Senke die Stange, bis die Oberarme den Boden leicht berühren, und drück wieder hoch.::Oberarme sanft ablegen, nicht aufschlagen. Gut, wenn tiefes Bankdrücken in der Schulter zwickt.
+Fliegende (Kurzhantel)::Auf der Bank führst du zwei Hanteln mit leicht gebeugten Armen in weitem Bogen nach außen und wieder zusammen.::Leichtes Gewicht nehmen. Der Ellenbogenwinkel bleibt gleich. Nur so weit öffnen, bis du eine leichte Dehnung in der Brust spürst.
+Fliegende auf der Schrägbank (Kurzhantel)::Wie Fliegende, aber auf einer Bank mit etwa 30 Grad. Trainiert mehr die obere Brust.::Arme leicht gebeugt lassen und langsam absenken. Die Schultern bleiben hinten an der Bank.
+Fliegende auf der Flachbank (Kabel)::Die Bank steht zwischen zwei tiefen Kabelzügen. Führ die Griffe in einem Bogen über der Brust zusammen.::Die Arme bleiben leicht gebeugt. Lass dich vom Kabel nicht ruckartig nach hinten ziehen.
+Cable Crossover (Brusthöhe)::Stell die Rollen auf Brusthöhe. Mach einen Schritt nach vorn und führ die Griffe vor der Brust zusammen.::Oberkörper ruhig halten und Arme leicht gebeugt lassen. Vorn kurz die Brust anspannen, dann langsam zurück.
+Cable Crossover (von unten)::Die Rollen sind unten. Führ die Griffe schräg nach oben, bis sie sich vor dem Gesicht oder der oberen Brust treffen.::Nicht mit Schwung arbeiten. Die Schultern bleiben tief, das Gewicht lieber leicht wählen.
+Cable Crossover (von oben)::Die Rollen sind oben. Zieh die Griffe schräg nach unten, bis sie sich vor der Hüfte treffen.::Leicht nach vorn lehnen und so bleiben. Die Kraft kommt aus der Brust, nicht aus dem Oberkörper.
+Butterfly (Maschine)::Setz dich mit dem Rücken ans Polster. Drück die Griffe vor der Brust zusammen und geh langsam zurück.::Sitz so einstellen, dass die Griffe auf Brusthöhe sind. Die Arme nicht zu weit nach hinten ziehen lassen.
+Brustpresse (Maschine)::Setz dich an die Maschine und drück die Griffe nach vorn, bis die Arme fast gestreckt sind.::Griffe auf Höhe der mittleren Brust einstellen. Schulterblätter am Polster lassen und Ellenbogen nicht ganz durchdrücken.
+Schrägbrustpresse (Maschine)::Wie die Brustpresse, aber du drückst schräg nach oben. Trainiert mehr die obere Brust.::Sitz so einstellen, dass die Griffe an der oberen Brust starten. Schultern unten lassen.
+Brustpresse (Kabel)::Stell dich mit dem Rücken zum Kabelturm, Griffe auf Brusthöhe, und drück sie nach vorn.::Schrittstellung für einen festen Stand. Bauch anspannen und nicht ins Hohlkreuz fallen.
+Überzüge (Kurzhantel)::Auf der Bank hältst du eine Hantel mit beiden Händen über der Brust. Senke sie mit fast gestreckten Armen hinter den Kopf und zieh sie zurück.::Hantel sicher am oberen Teller greifen. Nur so weit nach hinten gehen, wie die Schultern es ohne Druck zulassen.
+Svend Press::Drück zwei kleine Hantelscheiben mit den Handflächen vor der Brust zusammen und streck die Arme nach vorn.::Die ganze Zeit fest zusammendrücken. Ein leichtes Gewicht reicht völlig.
+Liegestütze::Hände etwas breiter als die Schultern, Körper gerade. Senke die Brust bis kurz über den Boden und drück dich hoch.::Po weder durchhängen lassen noch hochstrecken. Ellenbogen schräg nach hinten, nicht ganz zur Seite. Zu schwer? Hände auf eine Bank stellen.
+Liegestütze (Füße erhöht)::Die Füße stehen auf einer Bank, die Hände am Boden. Dadurch wird es schwerer und trifft mehr die obere Brust.::Bauch und Po fest anspannen, damit der Rücken gerade bleibt. Nicht mit dem Kopf voran absinken.
+Liegestütze (Hände erhöht)::Die Hände stehen auf einer Bank oder Stange. Das ist leichter und gut für den Einstieg.::Die Unterlage muss fest stehen. Der Körper bleibt von Kopf bis Fuß eine Linie.
+Liegestütze (an Ringen)::Liegestütze mit den Händen in Turnringen oder Schlingen. Die Ringe wackeln, das macht es deutlich schwerer.::Erst normale Liegestütze sicher können. Die Ringe nah am Körper halten und nicht nach außen wegrutschen lassen.
+Dips (Brust)::Stütz dich auf zwei Holme, lehn dich nach vorn und beug die Arme. Dann drück dich wieder hoch.::Nur so tief gehen, bis die Oberarme etwa waagerecht sind. Schultern unten halten. Bei Schulterschmerzen weglassen.
+Klimmzüge::Häng dich mit den Handflächen nach vorn an die Stange und zieh dich hoch, bis das Kinn über der Stange ist.::Schulterblätter zuerst nach unten ziehen. Ohne Schwung arbeiten und langsam ablassen. Zu schwer? Gummiband oder Maschine mit Unterstützung nutzen.
+Klimmzüge (Untergriff)::Klimmzüge mit den Handflächen zu dir, etwa schulterbreit. Der Bizeps hilft hier stärker mit.::Nicht mit den Beinen schwingen. Unten die Arme fast strecken, aber die Schultern aktiv lassen.
+Klimmzüge (neutraler Griff)::Die Handflächen zeigen zueinander. Für viele ist das der angenehmste Griff für Schultern und Ellenbogen.::Brust zu den Griffen ziehen und Schultern tief halten. Langsam ablassen.
+Klimmzüge (Maschine mit Unterstützung)::Du kniest oder stehst auf einer Plattform, die dich mit hochdrückt. Mehr eingestelltes Gewicht heißt mehr Hilfe.::Vorsichtig auf- und absteigen, die Plattform bewegt sich. Die Hilfe nach und nach verringern.
+Latzug (breit)::Setz dich hin, Oberschenkel unter das Polster. Zieh die Stange mit breitem Griff zur oberen Brust und lass sie langsam hoch.::Immer vor den Kopf ziehen, nicht in den Nacken. Nur leicht zurücklehnen und nicht mit Schwung reißen.
+Latzug (eng)::Zieh den engen Griff zur oberen Brust. Die Ellenbogen gehen dabei nah am Körper nach unten.::Schultern unten lassen und die Brust leicht herausstrecken. Oben die Arme fast ganz strecken.
+Latzug (Untergriff)::Die Handflächen zeigen zu dir, etwa schulterbreit. Zieh die Stange zur oberen Brust.::Handgelenke gerade halten. Der Rücken zieht, die Arme halten nur fest.
+Latzug (neutraler Griff)::Die Handflächen zeigen zueinander. Zieh den Griff zur oberen Brust und geh langsam zurück.::Ellenbogen nach unten und hinten führen. Der Oberkörper bleibt ruhig.
+Latzug (Maschine)::Du ziehst feste Griffe von oben nach unten, die Maschine führt die Bewegung.::Sitz und Beinpolster so einstellen, dass du fest sitzt. Das Gewicht oben nicht aufschlagen lassen.
+Rudern (Langhantel)::Beug dich mit geradem Rücken nach vorn, Knie leicht gebeugt. Zieh die Stange zum Bauch und lass sie langsam ab.::Der Rücken bleibt die ganze Zeit gerade und der Bauch fest. Weniger Gewicht nehmen, wenn du Schwung holen musst.
+Rudern im Untergriff (Langhantel)::Wie Langhantelrudern, aber die Handflächen zeigen nach vorn. Zieh die Stange zum unteren Bauch.::Rücken gerade halten, nicht rund werden. Ellenbogen nah am Körper führen.
+Pendlay-Rudern::Die Stange liegt vor jeder Wiederholung am Boden. Oberkörper fast waagerecht, dann zieh sie kräftig zur Brust.::Rücken gerade und fest. Die Stange jedes Mal ganz ablegen und neu Spannung aufbauen.
+Rudern (Kurzhantel)::Stütz dich mit einer Hand und einem Knie auf die Bank. Zieh die Hantel mit der freien Hand zur Hüfte.::Der Rücken bleibt gerade und der Oberkörper dreht sich nicht mit. Der Ellenbogen geht nah am Körper nach hinten.
+Rudern auf der Schrägbank (Kurzhantel)::Leg dich mit der Brust auf eine Schrägbank und zieh zwei Hanteln seitlich nach oben. Schont den unteren Rücken.::Die Brust bleibt auf der Bank. Oben kurz die Schulterblätter zusammenziehen.
+Rudern (Multipresse)::Vorgebeugtes Rudern mit geführter Stange. Zieh sie zum Bauch und lass sie langsam ab.::So hinstellen, dass die Stange nah an den Beinen läuft. Rücken gerade, Knie leicht gebeugt.
+Seal Row::Du liegst mit dem Bauch auf einer erhöhten Bank und ziehst das Gewicht vom Boden zur Bank.::Der ganze Körper bleibt auf der Bank. Nicht mit den Beinen Schwung holen.
+Meadows Row::Ein Ende der Stange steckt in einer Ecke oder Halterung. Du stehst seitlich daneben und ziehst das andere Ende mit einer Hand hoch.::Rücken gerade, freie Hand auf dem Knie abstützen. Den Oberkörper nicht mitdrehen.
+T-Bar-Rudern::Stell dich über die Stange, beug dich mit geradem Rücken vor und zieh den Griff zur Brust oder zum Bauch.::Rücken gerade und Bauch fest. Nicht mit jeder Wiederholung weiter aufrichten.
+T-Bar-Rudern (brustgestützt)::Die Brust liegt auf einem Polster, du ziehst die Griffe zu dir. So wird der untere Rücken entlastet.::Die Brust bleibt am Polster. Oben kurz halten, dann langsam ablassen.
+Rudern am Kabelzug::Setz dich hin, Füße an die Stützen, Knie leicht gebeugt. Zieh den Griff zum Bauch und lass ihn langsam nach vorn.::Oberkörper aufrecht halten und nicht vor und zurück schaukeln. Schultern unten lassen.
+Rudern am Kabelzug (breit)::Wie Rudern am Kabel, aber mit breiter Stange. Zieh sie zur unteren Brust. Trifft mehr den oberen Rücken.::Ellenbogen nach außen und hinten führen. Den Rücken nicht rund machen.
+Rudern (Maschine)::Setz dich an die Maschine, Brust ans Polster, und zieh die Griffe nach hinten.::Sitzhöhe so wählen, dass die Griffe auf Bauch- bis Brusthöhe sind. Hinten die Schulterblätter zusammenziehen.
+Rudermaschine brustgestützt (Gorilla Sports)::Die Brust liegt am Polster an. Zieh die Griffe nach hinten, bis die Ellenbogen neben dem Körper sind, und lass langsam nach.::Die Brust bleibt am Polster. Polster so einstellen, dass du die Griffe mit gestreckten Armen gerade erreichst.
+Low Row (Spirit SP-3523)::Setz dich hin und stell die Füße fest auf. Zieh die Griffe zum unteren Bauch und führ sie langsam wieder nach vorn.::Aufrecht sitzen bleiben und nicht nach hinten werfen. Die Bewegung kommt aus Schulterblättern und Ellenbogen.
+High Row (Maschine)::Du ziehst die Griffe von schräg oben zu dir herunter, bis die Ellenbogen neben dem Körper sind.::Brust raus und Schultern tief. Oben die Schultern nicht zu den Ohren ziehen lassen.
+Inverted Rows::Häng dich mit gestrecktem Körper unter eine feste, niedrige Stange. Die Fersen stehen am Boden. Zieh die Brust zur Stange.::Der Körper bleibt gerade wie ein Brett. Je aufrechter du stehst, desto leichter wird es.
+Straight-Arm Pulldown::Stell dich vor den hohen Kabelzug und zieh die Stange mit fast gestreckten Armen in einem Bogen zu den Oberschenkeln.::Die Arme bleiben fast gestreckt, sonst arbeitet der Trizeps. Oberkörper ruhig halten.
+Überzüge (Maschine)::Drück Polster oder Griff mit den Armen von oben nach unten vor den Körper. Trainiert den großen Rückenmuskel.::Sitz so einstellen, dass die Schultern auf Höhe der Drehachse sind. Der Rücken bleibt am Polster.
+Shrugs (Langhantel)::Halte die Stange vor den Oberschenkeln und zieh die Schultern gerade nach oben. Trainiert den Nacken.::Nicht mit den Schultern kreisen. Die Arme bleiben gestreckt, der Kopf bleibt gerade.
+Shrugs (Kurzhantel)::Halte zwei Hanteln neben dem Körper und zieh die Schultern gerade Richtung Ohren.::Oben kurz halten und langsam senken. Nicht kreisen und den Kopf nicht vorschieben.
+Shrugs (Kabel)::Greif die Stange am tiefen Kabelzug und zieh die Schultern gerade nach oben.::Aufrecht stehen, Arme gestreckt lassen. Die Bewegung ist klein, das ist richtig so.
+Shrugs (Maschine)::Halte die Griffe seitlich und heb nur die Schultern an.::Langsam arbeiten und den Nacken locker lassen. Nicht mit den Beinen nachhelfen.
+Kreuzheben::Die Stange liegt über der Fußmitte. Greif sie, mach den Rücken gerade und steh auf, indem du Beine und Hüfte streckst.::Der Rücken bleibt immer gerade. Die Stange läuft nah an den Beinen. Mit wenig Gewicht lernen und die Technik im Studio zeigen lassen.
+Kreuzheben (Trap-Bar)::Du stehst in einem Rahmen und hebst die Griffe neben dir an. Leichter zu lernen als mit gerader Stange.::Mittig im Rahmen stehen. Rücken gerade, Brust raus, dann mit den Beinen hochdrücken.
+Rack Pulls::Kreuzheben von einer erhöhten Ablage, etwa auf Kniehöhe. Du bewegst nur den oberen Teil.::Nicht dazu verleiten lassen, viel zu schwer zu laden. Rücken gerade, oben nicht nach hinten überstrecken.
+Hyperextensions::Das Hüftpolster liegt knapp unter der Hüfte. Senke den Oberkörper mit geradem Rücken und heb ihn wieder an, bis der Körper gerade ist.::Oben nicht ins Hohlkreuz überstrecken. Langsam und ohne Schwung bewegen.
+Hyperextensions (Maschine)::Du streckst den Rücken gegen ein Polster nach hinten und kommst langsam zurück.::Mit wenig Gewicht anfangen. Nur so weit nach hinten gehen, bis du aufrecht oder leicht zurückgelehnt bist.
+Reverse Hyperextensions::Der Oberkörper liegt auf der Bank, die Beine hängen frei. Heb die Beine an, bis sie mit dem Körper eine Linie bilden.::Nicht mit Schwung hochwerfen. Oben Po anspannen, statt ins Hohlkreuz zu gehen.
+Rückenstrecker (Maschine)::Setz dich in die Maschine und drück den Oberkörper gegen das Polster langsam nach hinten.::Das Becken bleibt fest am Sitz. Ruckfrei arbeiten und das Gewicht nur langsam steigern.
+Good Mornings (sitzend)::Du sitzt auf einer Bank mit leichter Stange auf dem Rücken und beugst dich mit geradem Rücken nach vorn.::Sehr leicht anfangen. Die Bewegung kommt aus der Hüfte, der Rücken wird nicht rund.
+Jefferson Curls::Du stehst erhöht und rollst den Rücken Wirbel für Wirbel nach unten ab, dann wieder auf. Dehnt und kräftigt.::Nur mit sehr wenig Gewicht und sehr langsam. Nichts für den Anfang und nicht bei Rückenproblemen.
+Superman::Du liegst auf dem Bauch und hebst Arme, Brust und Beine gleichzeitig leicht an.::Blick zum Boden, Nacken lang. Nur wenig anheben und nicht reißen.
+Superman (halten)::Du liegst auf dem Bauch, hebst Arme, Brust und Beine leicht an und hältst die Position.::Ruhig weiteratmen. Aufhören, wenn es im unteren Rücken zwickt.
+Bird Dog::Im Vierfüßlerstand streckst du gleichzeitig einen Arm nach vorn und das gegenüberliegende Bein nach hinten.::Der Rücken bleibt flach und das Becken kippt nicht zur Seite. Lieber langsam als hoch.
+Schulterdrücken (Langhantel)::Die Stange startet auf Schulterhöhe. Drück sie gerade über den Kopf und senke sie langsam wieder.::Bauch und Po anspannen, damit du nicht ins Hohlkreuz gehst. Den Kopf kurz zurücknehmen, damit die Stange vorbeikommt.
+Schulterdrücken (Kurzhantel)::Die Hanteln starten neben den Schultern. Drück sie nach oben, bis die Arme fast gestreckt sind.::Rücken an die Lehne, kein Hohlkreuz. Ellenbogen leicht vor dem Körper lassen, nicht ganz nach hinten.
+Schulterdrücken (Multipresse)::Setz dich so, dass die Stange knapp vor deinem Gesicht läuft. Senke sie bis etwa Kinnhöhe und drück sie hoch.::Nicht hinter den Kopf senken. Stopper einstellen und die Haken am Ende sicher eindrehen.
+Schulterdrücken (Kabel)::Die Griffe starten auf Schulterhöhe an tiefen Kabelzügen. Drück sie nach oben.::Bauch fest, Oberkörper ruhig. Das Gewicht kontrolliert zurückführen.
+Schulterpresse (Maschine)::Setz dich an die Maschine und drück die Griffe nach oben, bis die Arme fast gestreckt sind.::Sitz so einstellen, dass die Griffe etwa auf Schulterhöhe starten. Der Rücken bleibt am Polster.
+Arnold Press::Die Hanteln starten vor dem Gesicht, Handflächen zu dir. Beim Hochdrücken drehst du die Hände nach vorn.::Langsam drehen und nicht reißen. Etwas leichter wählen als beim normalen Schulterdrücken.
+Push Press::Geh leicht in die Knie und drück die Stange mit Schwung aus den Beinen über den Kopf.::Nur ein kurzes, kleines Beugen. Oben fest stehen und die Stange kontrolliert auf die Schultern zurücknehmen.
+Landmine Press::Ein Ende der Stange steckt am Boden fest. Drück das andere Ende von der Schulter schräg nach vorn oben.::Bauch anspannen und nicht zur Seite kippen. Angenehme Alternative, wenn Drücken über Kopf zwickt.
+Seitheben (Kurzhantel)::Heb zwei Hanteln seitlich an, bis die Arme etwa waagerecht sind, und senke sie langsam.::Leichtes Gewicht nehmen und nicht schwingen. Ellenbogen leicht gebeugt, Schultern nicht zu den Ohren ziehen.
+Seitheben am Kabel::Das Kabel läuft von unten seitlich vor dem Körper. Heb den Arm bis etwa Schulterhöhe.::Oberkörper ruhig lassen. Langsam absenken, die Spannung am Kabel bleibt immer da.
+Seitheben (Maschine)::Du drückst die Polster mit den Oberarmen seitlich nach oben, bis etwa Schulterhöhe.::Sitz so einstellen, dass die Schultern auf Höhe der Drehachse sind. Schultern tief halten.
+Seitheben auf der Schrägbank::Leg dich seitlich auf eine Schrägbank und heb die Hantel mit dem oberen Arm an.::Sehr leicht anfangen. Nur bis etwa waagerecht heben und langsam ablassen.
+Frontheben (Kurzhantel)::Heb die Hanteln mit fast gestreckten Armen nach vorn bis auf Schulterhöhe und senke sie langsam.::Nicht nach hinten lehnen und keinen Schwung holen. Höher als Schulterhöhe ist nicht nötig.
+Frontheben (Kabel)::Das Kabel läuft zwischen den Beinen oder neben dir. Heb den Griff nach vorn bis auf Schulterhöhe.::Fester Stand, Bauch anspannen. Langsam ablassen.
+Frontheben (Langhantel)::Heb eine leichte Stange mit fast gestreckten Armen nach vorn bis auf Schulterhöhe.::Wenig Gewicht reicht. Nicht ins Hohlkreuz fallen, um die Stange hochzubekommen.
+Frontheben (Hantelscheibe)::Halte eine Hantelscheibe mit beiden Händen seitlich fest und heb sie nach vorn bis auf Schulterhöhe.::Scheibe sicher greifen. Die Schultern bleiben tief und der Oberkörper ruhig.
+Reverse Flys (Kurzhantel)::Beug dich mit geradem Rücken nach vorn und heb die Hanteln seitlich an. Trainiert die hintere Schulter.::Leicht anfangen. Rücken gerade halten und die Arme leicht gebeugt lassen.
+Reverse Flys (Kabel)::Greif die Kabel über Kreuz auf Schulterhöhe und zieh die Arme nach außen auseinander.::Arme fast gestreckt lassen. Nicht mit dem Oberkörper nachhelfen.
+Reverse Butterfly (Maschine)::Setz dich mit der Brust zum Polster und führ die Griffe nach hinten außen.::Sitz so einstellen, dass die Griffe auf Schulterhöhe sind. Die Brust bleibt am Polster, die Schultern bleiben tief.
+Face Pulls::Zieh das Seil am Kabelzug auf Kopfhöhe zu deinem Gesicht. Die Hände gehen dabei auseinander.::Ellenbogen hoch halten und die Hände am Ende nach hinten drehen. Leichtes Gewicht, saubere Bewegung.
+Aufrechtes Rudern::Zieh die Stange nah am Körper bis etwa zur Brust hoch. Die Ellenbogen führen die Bewegung.::Breiter greifen und nur bis Brusthöhe ziehen, das schont die Schultern. Bei Schulterschmerzen weglassen.
+Aufrechtes Rudern (Kabel)::Wie aufrechtes Rudern, aber am tiefen Kabelzug. Zieh den Griff nah am Körper bis etwa zur Brust.::Ellenbogen nicht höher als die Schultern. Langsam ablassen.
+Außenrotation (Kabel)::Der Ellenbogen liegt an der Seite, der Unterarm zeigt nach vorn. Dreh den Unterarm gegen das Kabel nach außen.::Sehr leichtes Gewicht. Der Ellenbogen bleibt am Körper, ein gefaltetes Handtuch dazwischen hilft.
+Innenrotation (Kabel)::Der Ellenbogen liegt an der Seite. Dreh den Unterarm gegen das Kabel nach innen vor den Bauch.::Leicht und langsam arbeiten. Die Schulter nicht nach vorn schieben.
+Y-Raises::Du liegst mit dem Bauch auf einer Schrägbank und hebst die Arme schräg nach vorn oben, wie ein Y.::Sehr leicht oder ganz ohne Gewicht. Die Schulterblätter nach unten ziehen, nicht hochziehen.
+Pike Push-ups::Liegestütz mit hochgestrecktem Po, der Körper sieht aus wie ein umgedrehtes V. Senke den Kopf zwischen die Hände und drück dich hoch.::Den Kopf langsam absenken. Ellenbogen schräg nach hinten, nicht nach außen.
+Handstand-Liegestütze::Im Handstand an der Wand beugst du die Arme und drückst dich wieder hoch.::Nur, wenn du den Handstand an der Wand sicher hältst. Matte unter den Kopf legen und nicht ins Hohlkreuz fallen.
+Langhantel-Curls::Halte die Stange mit den Handflächen nach vorn und beug die Arme, bis die Stange vor den Schultern ist.::Die Ellenbogen bleiben neben dem Körper. Nicht nach hinten lehnen, um Schwung zu holen.
+SZ-Stangen-Curls::Wie Langhantel-Curls, aber mit gebogener Stange. Das ist für viele angenehmer für die Handgelenke.::Ellenbogen am Körper lassen und unten die Arme fast ganz strecken.
+Kurzhantel-Curls::Beug die Arme und dreh die Handflächen dabei nach oben. Beide zusammen oder abwechselnd.::Oberkörper ruhig, Ellenbogen am Körper. Langsam ablassen, das bringt viel.
+Hammer-Curls::Curls mit den Daumen nach oben, wie wenn du einen Hammer hältst. Trainiert auch den Unterarm.::Die Handgelenke bleiben gerade. Nicht mit den Schultern nachhelfen.
+Hammer-Curls (Seilzug)::Greif das Seil am tiefen Kabelzug mit den Daumen nach oben und beug die Arme.::Die Ellenbogen bleiben neben dem Körper. Nicht zurücklehnen, langsam ablassen.
+Hammer-Curls (über Kreuz)::Führ die Hantel mit dem Daumen nach oben schräg vor dem Körper zur anderen Schulter.::Abwechselnd und ohne Schwung. Der Oberarm bleibt ruhig.
+Scott-Curls::Die Oberarme liegen auf einem schrägen Polster. Beug die Arme und lass die Stange langsam ab.::Unten nicht ruckartig in die Streckung fallen. Die Achseln liegen oben am Polster an.
+Scott-Curls (Kurzhantel)::Ein Oberarm liegt auf dem schrägen Polster. Beug den Arm mit der Hantel und senke sie langsam.::Leichter wählen als bei normalen Curls. Den Arm unten nicht ganz durchdrücken.
+Scott-Curls (Maschine)::Leg die Oberarme auf das Polster und zieh die Griffe zu dir.::Sitz so einstellen, dass die Oberarme ganz aufliegen. Die Ellenbogen liegen auf Höhe der Drehachse.
+Bizepsmaschine::Greif die Griffe und beug die Arme gegen den Widerstand.::Oberarme ruhig am Polster lassen. Das Gewicht unten nicht absetzen, so bleibt Spannung drauf.
+Konzentrationscurls::Setz dich hin und stütz den Ellenbogen innen am Oberschenkel ab. Beug den Arm mit der Hantel.::Der Oberarm bewegt sich nicht. Langsam arbeiten und oben kurz anspannen.
+Kabel-Curls::Greif die Stange am tiefen Kabelzug und beug die Arme.::Einen kleinen Schritt Abstand halten. Ellenbogen am Körper, Oberkörper ruhig.
+Kabel-Curls (hoher Zug)::Du stehst zwischen zwei hohen Kabelzügen, die Arme seitlich ausgestreckt, und ziehst die Griffe zum Kopf.::Die Oberarme bleiben auf Schulterhöhe. Leichtes Gewicht nehmen.
+Bayesian Curls::Stell dich mit dem Rücken zum tiefen Kabelzug, der Arm ist leicht hinter dem Körper. Beug den Arm nach vorn.::Der Ellenbogen bleibt hinten. Der Bizeps wird stark gedehnt, also leicht anfangen.
+Incline-Curls::Setz dich auf eine schräge Bank und lass die Arme nach unten hängen. Beug sie und senke die Hanteln langsam.::Der Rücken bleibt an der Lehne und die Ellenbogen gehen nicht nach vorn. Leichter wählen als im Stehen.
+Spider-Curls::Du liegst mit der Brust auf einer Schrägbank, die Arme hängen senkrecht. Beug sie nach oben.::Die Oberarme bleiben senkrecht. Ohne Schwung arbeiten.
+Drag Curls::Zieh die Stange nah am Körper nach oben. Die Ellenbogen wandern dabei nach hinten.::Die Stange bleibt fast am Körper. Schultern nicht hochziehen.
+Zottman-Curls::Mit den Handflächen nach oben hochbeugen, oben drehen und mit den Handflächen nach unten ablassen.::Beim Ablassen langsam sein. Leichter wählen als bei normalen Curls.
+Enges Bankdrücken::Bankdrücken mit etwa schulterbreitem Griff. Die Ellenbogen bleiben nah am Körper. Trainiert vor allem den Trizeps.::Nicht enger als schulterbreit greifen, sonst leiden die Handgelenke. Mit Ablage oder Helfer trainieren.
+Trizepsdrücken (Seil)::Drück das Seil am hohen Kabelzug nach unten und zieh die Enden unten leicht auseinander.::Die Ellenbogen bleiben fest am Körper, nur die Unterarme bewegen sich.
+Trizepsdrücken (Stange)::Drück die Stange am hohen Kabelzug nach unten, bis die Arme gestreckt sind.::Ellenbogen am Körper lassen und nicht mit dem Oberkörper drücken. Langsam nach oben zurück.
+Trizepsdrücken (V-Griff)::Wie mit der Stange, aber mit V-förmigem Griff. Angenehm für die Handgelenke.::Ellenbogen am Körper, Schultern tief. Unten kurz anspannen.
+Trizepsdrücken (Untergriff)::Die Handflächen zeigen nach oben. Zieh den Griff nach unten, bis der Arm gestreckt ist.::Leichter wählen als im Obergriff. Handgelenke gerade halten.
+Skull Crushers::Auf der Bank senkst du die Stange durch Beugen der Ellenbogen Richtung Stirn oder knapp dahinter und streckst wieder.::Die Oberarme bleiben fast still. Langsam senken und bei schwerem Gewicht einen Helfer dabeihaben.
+Skull Crushers (Kurzhantel)::Auf der Bank senkst du zwei Hanteln neben den Kopf und streckst die Arme wieder.::Ellenbogen zeigen zur Decke und nicht nach außen. Leicht anfangen.
+Überkopf-Trizepsstrecken::Halte das Gewicht über dem Kopf, senke es hinter den Kopf und streck die Arme wieder.::Die Oberarme bleiben neben den Ohren. Bauch anspannen, kein Hohlkreuz.
+Überkopf-Trizepsstrecken (Kabel)::Mit dem Rücken zum Kabelzug streckst du das Seil über dem Kopf nach vorn oben.::Schrittstellung für festen Stand. Nur die Unterarme bewegen sich.
+Überkopf-Trizepsstrecken (Kurzhantel)::Halte eine Hantel mit beiden Händen über dem Kopf, senke sie hinter den Kopf und streck die Arme.::Hantel sicher am oberen Teller umfassen. Ellenbogen möglichst eng lassen.
+Dips (Trizeps)::Stütz dich auf zwei Holme, bleib aufrecht und beug die Arme. Dann drück dich hoch.::Ellenbogen nach hinten, nicht nach außen. Nur bis die Oberarme etwa waagerecht sind.
+Dips (Maschine)::Du sitzt oder kniest und drückst die Griffe nach unten. Je nach Maschine hilft dir das Gewicht oder es bremst dich.::Vorher ansehen, ob mehr Gewicht leichter oder schwerer bedeutet. Schultern tief halten.
+Bank-Dips::Stütz die Hände hinter dir auf eine Bank, die Füße stehen vorn. Senke den Po und drück dich hoch.::Den Rücken nah an der Bank lassen und nicht zu tief gehen. Bei Schulterschmerzen lieber Trizepsdrücken.
+Enge Liegestütze::Liegestütze mit Händen unter der Brust, etwa schulterbreit oder etwas enger. Trainiert mehr den Trizeps.::Ellenbogen nah am Körper führen. Körper gerade halten.
+Trizeps-Kickbacks::Vorgebeugt mit geradem Rücken, Oberarm am Körper. Streck den Unterarm nach hinten.::Der Oberarm bleibt still und waagerecht. Leichtes Gewicht, kein Schwung.
+Trizeps-Kickbacks (Kabel)::Wie Kickbacks, aber am tiefen Kabelzug. Streck den Arm nach hinten.::Oberarm am Körper lassen und hinten kurz halten.
+Trizepsmaschine::Drück die Griffe oder Polster nach unten oder vorn, bis die Arme gestreckt sind.::Ellenbogen auf Höhe der Drehachse. Nicht mit den Schultern nachschieben.
+JM Press::Mischung aus engem Bankdrücken und Skull Crusher: Senke die Stange Richtung Hals und oberer Brust, die Ellenbogen gehen nach vorn.::Nichts für den Anfang. Mit leerer Stange üben und mit Sicherung trainieren.
+Kniebeugen::Die Stange liegt auf dem oberen Rücken. Geh in die Knie, als würdest du dich hinsetzen, und drück dich wieder hoch.::Füße etwa schulterbreit, Knie in Richtung der Zehen, Rücken gerade. Fersen bleiben am Boden. Sicherungsablage einstellen.
+Kniebeugen (Multipresse)::Kniebeugen mit geführter Stange. Stell die Füße etwas weiter nach vorn und geh in die Knie.::Stopper einstellen. Der Rücken bleibt gerade und die Fersen am Boden.
+Kniebeugen (ohne Gewicht)::Kniebeugen nur mit deinem Körper. Ideal, um die Bewegung zu lernen.::Arme nach vorn strecken für das Gleichgewicht. Fersen am Boden, Knie nicht nach innen fallen lassen.
+Frontkniebeugen::Die Stange liegt vorn auf den Schultern. Geh mit aufrechtem Oberkörper in die Knie.::Ellenbogen hoch halten, sonst rutscht die Stange. Leichter wählen als bei normalen Kniebeugen.
+Box Squats::Kniebeugen, bei denen du dich kurz auf eine Kiste oder Bank setzt und wieder aufstehst.::Sanft hinsetzen, nicht fallen lassen. Die Spannung im Rücken bleibt auch im Sitzen.
+Goblet Squats::Halte eine Hantel vor der Brust und geh in die Knie. Gute Übung, um Kniebeugen zu lernen.::Oberkörper aufrecht, Ellenbogen gehen zwischen die Knie. Fersen bleiben am Boden.
+Sissy Squats::Du lehnst dich mit gerader Hüfte nach hinten und beugst nur die Knie. Trainiert stark die Vorderseite der Oberschenkel.::Belastet die Knie stark. Festhalten und nur ein kleines Stück gehen. Nichts bei Knieproblemen.
+Pistol Squats::Kniebeuge auf einem Bein, das andere ist nach vorn gestreckt.::Erst normale Kniebeugen und Ausfallschritte sicher können. Am Anfang festhalten oder auf eine Bank absetzen.
+Sprungkniebeugen::Geh in die Knie, spring hoch und lande weich wieder in der Kniebeuge.::Leise und auf dem ganzen Fuß landen. Aufhören, sobald die Landung unsauber wird.
+Beinpresse::Setz dich in die Maschine, Füße etwa schulterbreit auf die Platte. Lass sie langsam zu dir kommen und drück sie weg.::Der untere Rücken bleibt am Polster. Knie nicht ganz durchdrücken und nicht nach innen fallen lassen.
+Beinpresse (horizontal)::Du sitzt und drückst die Platte oder dich selbst waagerecht weg.::Sitz so einstellen, dass die Knie etwa 90 Grad gebeugt starten. Fersen auf der Platte lassen.
+Hackenschmidt-Kniebeugen::Du lehnst in einer schrägen Maschine, Schultern unter den Polstern, und gehst in die Knie.::Rücken und Po bleiben am Polster. Am Ende die Sicherung wieder einrasten.
+Pendulum Squat::Kniebeugen in einer Maschine, die im Bogen schwingt. Sie schont den Rücken und trifft stark die Oberschenkel.::Langsam nach unten. Tiefe so wählen, dass die Fersen stehen bleiben.
+V-Squat (Maschine)::Geführte Kniebeuge mit Schulterpolstern. Geh nach unten und drück dich wieder hoch.::Rücken am Polster lassen. Vorher schauen, wo die Sicherung ist.
+Belt Squat::Das Gewicht hängt an einem Gürtel an der Hüfte. So trainierst du die Beine ohne Last auf dem Rücken.::Gürtel tief auf der Hüfte tragen. Aufrecht bleiben und Knie in Richtung der Zehen.
+Ausfallschritte::Mach einen großen Schritt nach vorn, beug beide Knie und drück dich zurück.::Das vordere Knie zeigt in Richtung der Zehen. Oberkörper aufrecht, der Schritt groß genug.
+Ausfallschritte (gehend)::Ausfallschritte vorwärts durch den Raum, abwechselnd links und rechts.::Jeden Schritt kurz stabilisieren. Hinteres Knie nicht auf den Boden schlagen.
+Ausfallschritte (rückwärts)::Mach einen Schritt nach hinten, beug beide Knie und komm zurück. Oft angenehmer für die Knie.::Das Gewicht bleibt auf dem vorderen Bein. Langsam und ohne Wackeln.
+Ausfallschritte (Multipresse)::Du stehst in Schrittstellung unter der geführten Stange und gehst gerade nach unten und oben.::Die Füße weit genug auseinander. Stopper einstellen.
+Bulgarian Split Squats::Der hintere Fuß liegt auf einer Bank. Geh mit dem vorderen Bein in die Knie und drück dich hoch.::Weit genug nach vorn stellen, damit die Ferse stehen bleibt. Erst ohne Gewicht üben.
+Step-ups::Steig mit einem Fuß auf eine Bank oder Kiste, drück dich hoch und geh langsam wieder runter.::Mit dem oberen Bein drücken, nicht vom unteren abspringen. Die Kiste muss fest stehen.
+Wandsitzen::Lehn dich mit dem Rücken an die Wand, Knie etwa 90 Grad gebeugt, und halte die Position.::Die Knie stehen über den Füßen. Ruhig weiteratmen und Hände nicht auf den Beinen abstützen.
+Beinstrecker::Setz dich in die Maschine und streck die Beine gegen das Polster nach vorn.::Knie auf Höhe der Drehachse, Polster knapp über dem Fuß. Langsam arbeiten und nicht nach oben schleudern.
+Beinbeuger (liegend)::Du liegst auf dem Bauch und ziehst das Polster mit den Fersen Richtung Po.::Die Hüfte bleibt auf der Bank. Das Polster liegt knapp über der Ferse.
+Beinbeuger (sitzend)::Du sitzt und drückst das Polster mit den Unterschenkeln nach unten und hinten.::Oberschenkelpolster fest einstellen, Knie auf Höhe der Drehachse. Langsam zurück.
+Beinbeuger (stehend)::Du stehst auf einem Bein und ziehst mit dem anderen das Polster nach oben.::Oberkörper ruhig und nicht ins Hohlkreuz gehen. Beide Seiten gleich oft.
+Nordic Curls::Du kniest, die Füße sind fixiert. Lass den Körper langsam gerade nach vorn sinken und fang dich mit den Händen ab.::Sehr schwer. Das Knie weich polstern und zuerst nur das langsame Ablassen üben.
+Rumänisches Kreuzheben::Schieb mit leicht gebeugten Knien die Hüfte nach hinten und führ die Stange an den Beinen nach unten, bis du die Rückseite der Oberschenkel spürst.::Der Rücken bleibt gerade und die Stange nah am Bein. Nicht mit rundem Rücken tiefer gehen.
+Rumänisches Kreuzheben (Kurzhantel)::Wie rumänisches Kreuzheben, aber mit zwei Kurzhanteln vor den Beinen.::Hüfte nach hinten schieben, nicht in die Knie gehen. Rücken gerade.
+Rumänisches Kreuzheben (einbeinig)::Du stehst auf einem Bein, beugst dich mit geradem Rücken vor, das andere Bein geht nach hinten.::Die Hüfte bleibt gerade und dreht nicht auf. Am Anfang irgendwo festhalten.
+Kreuzheben mit gestreckten Beinen::Kreuzheben mit fast gestreckten Beinen. Dehnt und trainiert stark die Rückseite der Oberschenkel.::Knie minimal gebeugt lassen. Nur so tief gehen, wie der Rücken gerade bleibt. Leicht anfangen.
+Sumo-Kreuzheben::Breiter Stand, Zehen nach außen, die Hände greifen zwischen den Beinen. Steh mit geradem Rücken auf.::Knie nach außen drücken, in Richtung der Zehen. Die Stange bleibt nah am Körper.
+Good Mornings::Die Stange liegt auf dem oberen Rücken. Schieb die Hüfte nach hinten, beug dich vor und richte dich wieder auf.::Mit leerer Stange anfangen. Rücken gerade, Knie leicht gebeugt.
+Adduktoren (Maschine)::Du sitzt und drückst die Beine gegen die Polster zusammen. Trainiert die Innenseite der Oberschenkel.::Startweite nicht zu groß einstellen. Langsam wieder öffnen.
+Adduktoren (Kabel)::Die Schlaufe ist am Knöchel. Zieh das Bein vor dem Standbein nach innen.::Festhalten und aufrecht stehen. Kleine, saubere Bewegung.
+Abduktoren (Maschine)::Du sitzt und drückst die Beine gegen die Polster auseinander. Trainiert die Außenseite der Hüfte.::Rücken am Polster lassen und nicht mit Schwung arbeiten. Außen kurz halten.
+Abduktoren (Kabel)::Die Schlaufe ist am Knöchel. Heb das Bein gestreckt zur Seite.::Nicht mit dem Oberkörper zur Seite kippen. Langsam zurückführen.
+Wadenheben (stehend)::Stell dich mit dem Vorfuß auf eine Kante, senke die Fersen und drück dich auf die Zehenspitzen.::Volle Bewegung, oben kurz halten. Nicht wippen.
+Wadenheben (sitzend)::Du sitzt, das Gewicht liegt auf den Knien. Drück dich auf die Zehenspitzen und senke die Fersen.::Langsam arbeiten und unten kurz dehnen.
+Wadenheben (Beinpresse)::Stell nur die Vorfüße unten auf die Platte und drück sie mit den Zehen weg.::Knie leicht gebeugt lassen. Sicherung drin lassen und darauf achten, dass die Füße nicht abrutschen.
+Wadenheben (Multipresse)::Die Stange liegt auf den Schultern, du stehst auf einer Stufe und drückst dich auf die Zehenspitzen.::Die Stufe muss fest stehen. Oben kurz halten.
+Wadenheben (einbeinig)::Wadenheben auf einem Bein, am besten auf einer Stufe.::Zum Halten an die Wand fassen. Beide Seiten gleich oft.
+Tibialis Raises::Lehn dich mit dem Rücken an die Wand, Fersen am Boden, und zieh die Fußspitzen nach oben. Trainiert das Schienbein.::Knie gestreckt lassen. Je weiter die Füße vorn stehen, desto schwerer.
+Hip Thrusts::Der obere Rücken liegt an einer Bank, die Stange auf der Hüfte. Drück die Hüfte hoch, bis der Körper von Schulter bis Knie gerade ist.::Polster unter die Stange legen. Kinn zur Brust und oben den Po anspannen, statt ins Hohlkreuz zu gehen.
+Hip Thrusts (Maschine)::Wie Hip Thrusts, aber mit Polster und Gurt in der Maschine. Drück die Hüfte nach oben.::Die Füße so stellen, dass die Schienbeine oben senkrecht sind. Oben kurz halten.
+Hip Thrusts (Multipresse)::Hip Thrusts mit geführter Stange. Der obere Rücken liegt an einer Bank.::Die Bank gegen Wegrutschen sichern. Polster unter die Stange und Haken am Ende eindrehen.
+Hip Thrusts (einbeinig)::Hip Thrust auf einem Bein, das andere ist angehoben.::Das Becken bleibt gerade. Erst ohne Gewicht üben.
+Glute Bridge::Du liegst auf dem Rücken, Füße aufgestellt, und drückst die Hüfte nach oben.::Aus den Fersen drücken und oben den Po fest anspannen. Den Rücken nicht überstrecken.
+Glute Bridge (einbeinig)::Glute Bridge auf einem Bein, das andere ist gestreckt oder angezogen.::Die Hüfte bleibt auf beiden Seiten gleich hoch. Langsam senken.
+Kabel-Kickbacks::Die Schlaufe ist am Knöchel. Führ das Bein gegen das Kabel nach hinten.::Festhalten und Bauch anspannen. Die Bewegung kommt aus der Hüfte, nicht aus dem Rücken.
+Kickbacks (Maschine)::Drück die Platte oder das Polster mit einem Bein nach hinten.::Der Oberkörper bleibt am Polster. Hinten kurz den Po anspannen.
+Gesäßheben (Maschine)::Du drückst mit der Hüfte oder einem Bein gegen das Polster nach oben. Je nach Maschine kniend oder liegend.::Rücken gerade lassen und nicht mit Schwung arbeiten. Schau dir vorher die Zeichnung an der Maschine an.
+Cable Pull-Through::Mit dem Rücken zum tiefen Kabel greifst du das Seil zwischen den Beinen, schiebst die Hüfte nach hinten und streckst sie wieder.::Die Arme ziehen nicht, die Hüfte arbeitet. Rücken gerade halten.
+Frog Pumps::Du liegst auf dem Rücken, die Fußsohlen berühren sich, die Knie zeigen nach außen. Drück die Hüfte schnell hoch.::Kleine Bewegung, viele Wiederholungen. Oben den Po anspannen.
+Donkey Kicks::Im Vierfüßlerstand drückst du ein gebeugtes Bein nach hinten oben.::Der Rücken bleibt flach. Nur so hoch, wie du nicht ins Hohlkreuz gehst.
+Fire Hydrants::Im Vierfüßlerstand hebst du ein gebeugtes Bein zur Seite.::Der Oberkörper kippt nicht mit. Langsam heben und senken.
+Clamshells::Du liegst auf der Seite, Knie gebeugt, Füße zusammen. Öffne das obere Knie wie eine Muschel.::Das Becken bleibt still. Ein Gummiband über den Knien macht es schwerer.
+Seitliches Beinheben::Du liegst auf der Seite und hebst das obere Bein gestreckt an.::Die Zehen zeigen nach vorn, nicht nach oben. Langsam und ohne Schwung.
+Crunches::Du liegst auf dem Rücken, Beine angestellt, und rollst nur die Schultern vom Boden hoch.::Nicht am Kopf ziehen. Der untere Rücken bleibt am Boden. Beim Hochkommen ausatmen.
+Crunches (Gymnastikball)::Der untere Rücken liegt auf dem Ball. Roll die Schultern nach oben.::Füße breit und fest aufstellen. Langsam zurück in die Dehnung.
+Reverse Crunches::Du liegst auf dem Rücken und rollst das Becken Richtung Brust nach oben.::Der Schwung kommt nicht aus den Beinen. Langsam wieder abrollen.
+Bicycle Crunches::Du liegst auf dem Rücken und führst abwechselnd den Ellenbogen zum gegenüberliegenden Knie.::Langsam arbeiten, der Oberkörper dreht mit. Nicht am Nacken ziehen.
+Sit-ups::Du liegst auf dem Rücken, Beine angestellt, und kommst mit dem ganzen Oberkörper hoch.::Den Rücken Stück für Stück aufrollen. Bei Rückenschmerzen lieber Crunches.
+Sit-ups (Schrägbank)::Sit-ups auf einer schrägen Bank mit fixierten Füßen. Je steiler, desto schwerer.::Nicht mit Schwung hochreißen und nicht am Kopf ziehen. Langsam ablassen.
+Beinheben (hängend)::Du hängst an der Stange und hebst die gestreckten Beine bis etwa waagerecht.::Nicht schwingen. Zu schwer? Knie anwinkeln, siehe Knieheben.
+Beinheben (liegend)::Du liegst auf dem Rücken und hebst die gestreckten Beine, dann senkst du sie langsam.::Der untere Rücken bleibt am Boden. Sobald er sich abhebt, nicht tiefer gehen.
+Beinheben (Kapitänsstuhl)::Du stützt dich auf die Armpolster, der Rücken liegt an, und hebst die Beine.::Schultern nicht hochziehen. Unten nicht ins Pendeln kommen.
+Knieheben (hängend)::Du hängst an der Stange und ziehst die gebeugten Knie zur Brust.::Das Becken am Ende leicht nach oben rollen. Langsam senken, nicht schwingen.
+Toes to Bar::Du hängst an der Stange und hebst die Füße bis zur Stange.::Erst hängendes Beinheben sicher können. Ohne Pendeln starten.
+V-Ups::Du liegst gestreckt auf dem Rücken und bringst Hände und Füße oben zusammen.::Langsam ablegen. Zu schwer? Die Knie beugen.
+Flutter Kicks::Du liegst auf dem Rücken, Beine knapp über dem Boden, und bewegst sie abwechselnd auf und ab.::Der untere Rücken bleibt am Boden. Hebt er ab, die Beine etwas höher halten.
+Fersentippen::Du liegst auf dem Rücken, Schultern leicht angehoben, und tippst abwechselnd links und rechts an die Fersen.::Der Nacken bleibt locker. Die Bewegung kommt aus der seitlichen Bauchmuskulatur.
+Dead Bug::Du liegst auf dem Rücken, Arme und Knie oben. Streck gleichzeitig einen Arm und das gegenüberliegende Bein aus.::Der untere Rücken bleibt fest am Boden. Langsam bewegen und dabei ausatmen.
+Mountain Climbers::Im Liegestütz ziehst du abwechselnd die Knie schnell zur Brust.::Der Po bleibt unten und die Hände stehen unter den Schultern.
+Plank::Stütz dich auf Unterarme und Zehen und halte den Körper gerade wie ein Brett.::Bauch und Po anspannen, der Rücken hängt nicht durch. Weiteratmen. Lieber kürzer und sauber.
+Seitstütz::Stütz dich seitlich auf einen Unterarm und halte den Körper gerade. Danach die andere Seite.::Die Hüfte sinkt nicht ab. Der Ellenbogen steht unter der Schulter. Leichter mit gebeugten Knien.
+Hollow Hold::Du liegst auf dem Rücken, Arme und Beine gestreckt knapp über dem Boden, und hältst die Position.::Der untere Rücken drückt fest in den Boden. Zu schwer? Knie anziehen oder Beine höher.
+L-Sit::Du stützt dich auf Griffe oder den Boden und hältst die Beine gestreckt vor dir in der Luft.::Schultern nach unten drücken. Am Anfang mit angezogenen Knien halten.
+Dragon Flags::Du liegst auf der Bank, hältst dich hinter dem Kopf fest und senkst den gestreckten Körper langsam ab.::Sehr schwer, nichts für den Anfang. Nur so tief gehen, wie der Körper gerade bleibt.
+Russian Twists::Du sitzt leicht zurückgelehnt und drehst den Oberkörper von Seite zu Seite, mit oder ohne Gewicht.::Rücken gerade lassen. Aus dem Oberkörper drehen, nicht nur die Arme bewegen.
+Rumpfrotation (Maschine)::Du sitzt oder kniest und drehst den Oberkörper gegen den Widerstand zur Seite.::Wenig Gewicht und kleiner Drehweg am Anfang. Langsam, nie ruckartig.
+Woodchopper::Zieh den Griff am Kabelzug schräg vor dem Körper von oben nach unten, wie beim Holzhacken.::Die Drehung kommt aus Rumpf und Hüfte. Arme fast gestreckt, kein Rucken.
+Pallof Press::Du stehst seitlich zum Kabel, hältst den Griff vor der Brust und streckst die Arme nach vorn. Der Bauch hält dagegen.::Nicht zum Kabel drehen lassen. Fester Stand, ruhig weiteratmen.
+Seitbeugen (Kurzhantel)::Halte eine Hantel in einer Hand und neig dich zur Seite, dann wieder aufrichten.::Nicht nach vorn oder hinten kippen. Nur auf einer Seite Gewicht halten, dann wechseln.
+Seitbeugen (Kabel)::Du stehst seitlich zum tiefen Kabelzug und neigst dich zur Seite, dann richtest du dich auf.::Hüfte bleibt ruhig. Langsam und ohne Drehung.
+Cable Crunches::Du kniest vor dem hohen Kabelzug, das Seil neben dem Kopf, und rollst den Oberkörper nach unten ein.::Den Rücken rund einrollen, nicht aus der Hüfte abknicken. Die Arme ziehen nicht.
+Ab-Wheel::Du kniest und rollst mit dem Rad langsam nach vorn, dann wieder zurück.::Bauch fest, kein Hohlkreuz. Am Anfang nur ein kurzes Stück rollen.
+Bauchmaschine::Du sitzt in der Maschine und rollst den Oberkörper gegen den Widerstand nach vorn.::Mit dem Bauch arbeiten, nicht mit den Armen ziehen. Langsam zurück.
+Handgelenkcurls::Die Unterarme liegen auf der Bank oder den Beinen, Handflächen nach oben. Beug die Handgelenke nach oben.::Leichtes Gewicht. Nur die Handgelenke bewegen sich.
+Handgelenkcurls (Kabel)::Wie Handgelenkcurls, aber mit Stange am tiefen Kabelzug.::Unterarme ruhig ablegen. Langsam ablassen.
+Reverse Handgelenkcurls::Die Unterarme liegen auf, Handflächen nach unten. Heb die Hände nach oben. Trainiert die Oberseite des Unterarms.::Deutlich leichter wählen als bei normalen Handgelenkcurls.
+Reverse Curls::Curls mit den Handflächen nach unten. Trainiert Unterarm und Bizeps.::Handgelenke gerade halten, Ellenbogen am Körper. Leichter anfangen.
+Reverse Curls (Kabel)::Curls mit den Handflächen nach unten am tiefen Kabelzug.::Handgelenke nicht abknicken. Langsam ablassen.
+Wrist Roller::Du rollst mit den Händen ein Gewicht an einer Schnur auf und langsam wieder ab.::Arme vor dem Körper halten. Auch das Abrollen kontrolliert machen.
+Handtrainer::Drück den Griff mit einer Hand zusammen und lass langsam los.::Ganz schließen und kurz halten. Beide Hände gleich oft.
+Farmers Walk::Nimm zwei schwere Gewichte und geh damit aufrecht eine Strecke.::Schultern zurück, Bauch fest, kleine Schritte. Zum Absetzen in die Knie gehen, nicht den Rücken rund machen.
+Dead Hang::Häng dich an eine Stange und halte dich, so lange du kannst. Gut für Griffkraft und Schultern.::Schultern leicht nach unten ziehen, nicht ganz durchhängen. Kontrolliert absteigen, nicht abspringen.
+Plate Pinch::Halte zwei Hantelscheiben nur mit Daumen und Fingern zusammen, so lange du kannst.::Füße nicht unter die Scheiben stellen. Leicht anfangen.
+Langhantel drehen::Halte die Langhantel mit beiden Händen vor dem Körper und dreh sie aus den Handgelenken vor und zurück, bis die Zeit um ist.::Arme und Schultern bleiben ruhig, nur die Handgelenke arbeiten. Leicht anfangen und bei Schmerzen im Handgelenk aufhören.
+Power Clean::Du ziehst die Stange in einer schnellen Bewegung vom Boden bis auf die Schultern.::Technisch schwer. Unbedingt von jemandem zeigen lassen und mit leerer Stange üben. Rücken gerade.
+Umsetzen und Stoßen::Erst ziehst du die Stange vom Boden auf die Schultern, dann stößt du sie mit den Beinen über den Kopf.::Technisch sehr schwer. Nur mit Trainer lernen, leicht anfangen und genug Platz lassen.
+Reißen::Du ziehst die Stange in einem Zug vom Boden bis über den Kopf.::Eine der schwersten Übungen überhaupt. Nur mit Trainer und sehr wenig Gewicht lernen.
+Kurzhantel-Snatch::Du ziehst eine Hantel mit einem Arm in einem Zug vom Boden über den Kopf.::Der Schwung kommt aus Beinen und Hüfte. Rücken gerade und Platz um dich herum.
+Kettlebell Swings::Schwing die Kettlebell zwischen den Beinen nach hinten und durch Strecken der Hüfte nach vorn bis Brusthöhe.::Die Kraft kommt aus der Hüfte, nicht aus den Armen. Rücken gerade, keine tiefe Kniebeuge.
+Turkish Get-up::Du stehst aus dem Liegen auf und hältst dabei ein Gewicht mit gestrecktem Arm über dir.::Erst ohne Gewicht Schritt für Schritt üben. Den Blick auf das Gewicht richten.
+Thrusters::Kniebeuge mit der Stange vor den Schultern, beim Hochkommen drückst du sie direkt über den Kopf.::Fersen am Boden, Ellenbogen vorn hoch. Leicht anfangen, es wird schnell anstrengend.
+Man Makers::Liegestütz auf zwei Hanteln, Rudern links und rechts, aufstehen und Hanteln über den Kopf drücken.::Leichte Hanteln mit flachen Seiten nehmen. Lieber langsam und sauber als schnell.
+Wall Balls::Geh mit einem Medizinball in die Kniebeuge und wirf ihn beim Hochkommen gegen die Wand.::Den Ball mit weichen Armen fangen. Genug Abstand zur Wand, Fersen am Boden.
+Medizinball-Slams::Heb den Ball über den Kopf und wirf ihn kräftig vor dir auf den Boden.::Einen Ball nehmen, der nicht zurückspringt. Beim Aufheben in die Knie gehen.
+Schlittenschieben::Schieb einen beladenen Schlitten mit kräftigen Schritten nach vorn.::Arme fest, Rücken gerade, Blick nach unten vorn. Mit wenig Gewicht anfangen.
+Battle Ropes::Schwing zwei dicke Seile mit den Armen in Wellen auf und ab.::Knie leicht gebeugt, Bauch fest. Weiteratmen und gleichmäßig bleiben.
+Box Jumps::Spring mit beiden Füßen auf eine stabile Kiste und steig wieder herunter.::Mit niedriger Kiste anfangen. Weich landen und heruntersteigen, nicht springen.
+Bear Crawl::Geh auf Händen und Füßen vorwärts, die Knie knapp über dem Boden.::Rücken flach halten und kleine Schritte machen. Hand und gegenüberliegender Fuß bewegen sich zusammen.
+Burpees::Geh in den Liegestütz, komm zurück in die Hocke und spring hoch.::Im Liegestütz nicht durchhängen, weich landen. Zu schwer? Ohne Liegestütz und ohne Sprung.`;
+let infM=null;
+const infoOf=n=>{if(!infM)infM=new Map(INFT.split("\n").map(l=>{const p=l.split("::");return [p[0],p]}));return infM.get(n)};
 const okG=g=>g==="Waden"?"Beine":Object.keys(GROUPS).includes(g)?g:"Eigene";
 const KEY="gymlog.v1";let zkHad=true;try{zkHad=!!localStorage.getItem(KEY)}catch(e){}
 // Gruppen haben eine feste ID. Plan, Standardwoche und Reihenfolge verweisen nur auf die ID, nie auf den Namen.
@@ -620,6 +877,8 @@ if(![0,60,90,120,180].includes(db.rest))db.rest=90;
 if(typeof db.restS!=="boolean")db.restS=false;
 if(typeof db.restA!=="boolean")db.restA=false; // Pause beim Abhaken eines Satzes von selbst starten
 if(typeof db.restN!=="boolean")db.restN=true;
+if(typeof db.beg!=="boolean")db.beg=false; // Anfängermodus. begz = Übungen, bei denen die Erklärung eingeklappt ist
+if(!Array.isArray(db.begz))db.begz=[];db.begz=db.begz.filter(x=>typeof x==="string");
 // Bereiche im Menü unten. db.hide = ausgeblendete, einer bleibt immer übrig. Die Daten dahinter bleiben unberührt.
 const NV=[["train","Training","Mit Verlauf und Rückblick"],["plan","Plan","Auch geplante Trainings auf der Trainingsseite"],["body","Körper","Körperdaten, Kalorien und Rechner"]];
 const okHide=l=>{const h=NV.map(x=>x[0]).filter(v=>Array.isArray(l)&&l.includes(v));return h.length<NV.length?h:[]};
@@ -703,6 +962,7 @@ const xn=k=>{const c=db.custom.find(c=>c.id===k);return c?c.n:(XID.test(k)&&db.g
 // Ganz alte Einträge kennen tm nicht. Damals lief nur „Langhantel drehen“ von selbst auf Zeit.
 const eT=e=>e.tm===undefined?e.ex==="Langhantel drehen"||db.custom.some(c=>c.id===e.ex&&c.t):!!e.tm;
 const IC={
+info:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 7.800v.2"/></svg>',
 share:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.500" cy="5.500" r="2.500"/><circle cx="6.500" cy="12" r="2.500"/><circle cx="17.500" cy="18.500" r="2.500"/><path d="M8.700 10.700l6.600-3.900M8.700 13.300l6.600 3.900"/></svg>',
 paste:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.500H5.500V20.500h13V4.500H15M9 3h6v3.500H9zM12 10v6.500M9.200 13.800L12 16.600l2.800-2.800"/></svg>',
 play:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.5 6v12l9.5-6z"/></svg>',
@@ -967,6 +1227,7 @@ function train(){
       +'<div class="chips seg" role="group" aria-label="Seiten">'+chip("uni",'data-u="0"',!e.uni,"Beidseitig")+chip("uni",'data-u="1"',!!e.uni,"Einseitig")+'</div>'
       +'<div class="chips seg" role="group" aria-label="Gewicht">'+chip("bwo","",!e.bw,"Mit Gewicht")+chip("bw","",!!e.bw,"Körpergewicht")+'</div>'+bwNote(e,i)
       +'<div class="acts">'+(list.length>1?actB("srt",i,"Übungen sortieren","Sortieren",IC.sort):'')+(pOn('t-lt')?'':actB('prog" data-n="'+nm,i,"Fortschritt: "+nm,"Fortschritt",IC.prog))+actB("swap",i,nm+" austauschen","Austauschen",IC.swap)+(armed===i?actB("rm",i,nm+" wirklich entfernen","Wirklich entfernen?",IC.bin," on"):actB("rm",i,nm+" entfernen","Entfernen",IC.bin))+'</div></div>':sm?'<p class="hint exs">'+sm+'</p>':'')
+      +infHTML(e.ex)
       +(!pOn('t-no')?'':'<textarea class="nt" rows="1" data-note="'+esc(e.ex)+'" placeholder="Notiz hinzufügen" aria-label="Notiz zu '+nm+'">'+esc(db.notes[e.ex]||"")+'</textarea>');
     const sd=tm&&swDay();if(e.sets.length)h+='<div class="set hd'+(sd?' tm':'')+'" aria-hidden="true"><span></span><span>'+(e.bw?'+ kg':'kg')+'</span><span>'+un+'</span></div>';
     const h0=past(e.ex)[0]||null;
@@ -1290,7 +1551,7 @@ function rev(){
 }
 
 let backup=false,bkMsg="",pickT="s",gsh="",gi=-1,prog=null,pm="w",pr="all";
-const backupText=()=>(calClean(),JSON.stringify({app:"gym-log",version:1,exported:new Date().toISOString(),xv:1,custom:db.custom,goneX:db.goneX,bkEvery:db.bkEvery,sessions:db.sessions,dur:db.dur,end:db.end,fav:db.fav,gv:2,groups:db.groups,gone:db.gone,theme:db.theme,accent:db.accent,wstep:db.wstep,rest:db.rest,restS:db.restS,restA:db.restA,restN:db.restN,hide:db.hide,off:db.off,ord:db.ord,notes:db.notes,plan:db.plan,tpl:db.tpl,rot:db.rot,rotStart:db.rotStart,auto:db.auto,autoOff:db.autoOff,pauses:db.pauses,body:db.body,height:db.height,sex:db.sex,by:db.by,fatM:db.fatM,food:db.food,cal:db.cal,calGoal:db.calGoal}));
+const backupText=()=>(calClean(),JSON.stringify({app:"gym-log",version:1,exported:new Date().toISOString(),xv:1,custom:db.custom,beg:db.beg,begz:db.begz,goneX:db.goneX,bkEvery:db.bkEvery,sessions:db.sessions,dur:db.dur,end:db.end,fav:db.fav,gv:2,groups:db.groups,gone:db.gone,theme:db.theme,accent:db.accent,wstep:db.wstep,rest:db.rest,restS:db.restS,restA:db.restA,restN:db.restN,hide:db.hide,off:db.off,ord:db.ord,notes:db.notes,plan:db.plan,tpl:db.tpl,rot:db.rot,rotStart:db.rotStart,auto:db.auto,autoOff:db.autoOff,pauses:db.pauses,body:db.body,height:db.height,sex:db.sex,by:db.by,fatM:db.fatM,food:db.food,cal:db.cal,calGoal:db.calGoal}));
 function setMsg(t){bkMsg=t;const m=document.getElementById("bm");if(m)m.textContent=t}
 function setSave(t){const m=document.getElementById("bs");if(m)m.textContent=t}
 // iPhone-App (Capacitor auf iOS). Die Erweiterung GymExtra kann vibrieren und den Bildschirm anlassen, beides kann die Webansicht dort nicht.
@@ -1470,6 +1731,7 @@ function restoreTheme(o){
   if(typeof o.restS==="boolean")db.restS=o.restS;
   if(typeof o.restA==="boolean")db.restA=o.restA;
   if(typeof o.restN==="boolean")db.restN=o.restN;
+  if(typeof o.beg==="boolean")db.beg=o.beg;if(Array.isArray(o.begz))db.begz=o.begz.filter(x=>typeof x==="string");
   if(Array.isArray(o.hide))db.hide=okHide(o.hide);
   if(Array.isArray(o.off))db.off=okOff(o.off);
   if(o.ord)db.ord=okOrd(o.ord);
@@ -1563,6 +1825,7 @@ function settings(){
   const cu=!!db.accent&&!PRE.some(p=>p[1]===db.accent.toUpperCase()),hue=db.accent?Math.round(toHsl(db.accent)[0])%360:45,of=(l,v)=>(l.find(x=>x[0]===v)||['',''])[1];
   return '<div class="st"><header><h1>Einstellungen</h1></header>'
     +sBox('Training',[
+      sSw('beg','Anfängermodus',db.beg,db.beg?'Jede Übung wird erklärt. Lass dir schwere Übungen trotzdem zeigen und hör bei Schmerzen auf.':'Erklärt dir jede Übung und worauf du achten solltest'),
       sRow('kg','Gewicht pro Pfeil',dec(db.wstep)+' kg',()=>'<p class="hint">So viel Gewicht kommt beim Training pro Tipp auf den Pfeil dazu oder geht weg.</p><div class="chips wr" role="group" aria-label="Gewicht pro Pfeil">'
         +STEPS.map(v=>'<button class="chip" data-act="wst" data-w="'+v+'" aria-pressed="'+(db.wstep===v)+'">'+dec(v)+' kg</button>').join('')
         +'</div><div class="bd"><div class="bt">Eigener Schritt (0,1 bis 50 kg)</div><label><input id="wst" inputmode="decimal" value="'+dec(db.wstep)+'" aria-label="Eigener Schritt in kg"><span>kg</span></label></div>'),
@@ -2383,11 +2646,17 @@ function groupHTML(){
   return h+'</div></div>';
 }
 
+// Erklärung in der Übungskarte. Einklappen merkt sich die App pro Übung, auch für die nächsten Trainings.
+function infHTML(k){
+  const f=db.beg&&infoOf(k);if(!f)return '';
+  const o=!db.begz.includes(k);
+  return '<div class="inf"><button class="ifb" data-act="inf" data-n="'+esc(k)+'" aria-expanded="'+o+'">'+IC.info+'<span>So geht die Übung</span>'+IC.dn+'</button>'+(o?'<p>'+esc(f[1])+'</p><p><b>Achte darauf:</b> '+esc(f[2])+'</p>':'')+'</div>';
+}
 function plist(){
   const s=q.trim().toLowerCase();
   const fav=n=>db.fav.includes(n),inG=pickT==="g"||pickT==="r",sw=pickT==="x"||pickT==="r",gx=inG?(db.groups[gi]?db.groups[gi].ex:[]):sw?(db.sessions[cur]||[]).map(e=>e.ex):[];
   const l=allEx().filter(x=>(grp==="Alle"||(grp==="★ Favoriten"?fav(x.k):grp==="Eigene"?x.c:x.g===grp))&&s.split(/\s+/).every(t=>(x.n+" "+x.g).toLowerCase().includes(t))).sort((a,b)=>(fav(b.k)-fav(a.k))||a.n.localeCompare(b.n,"de"));
-  let h=l.map(x=>'<div class="rw"><button class="row" data-act="pick" data-n="'+esc(x.k)+'"'+(sw&&gx.includes(x.k)?' disabled':'')+'><span>'+esc(x.n)+'</span><small>'+(gx.includes(x.k)?(inG?"✓ in Gruppe":"✓ im Training"):x.g+(isT(x.k)?", Zeit":""))+'</small></button>'+(x.c?'<button class="star" data-act="xed" data-n="'+esc(x.k)+'" aria-label="'+esc(x.n)+' bearbeiten">'+IC.pen+'</button>':'')+'<button class="star" data-act="fav" data-n="'+esc(x.k)+'" aria-pressed="'+fav(x.k)+'" aria-label="Favorit: '+esc(x.n)+'">'+(fav(x.k)?"★":"☆")+'</button></div>').join("");
+  let h=l.map(x=>'<div class="rw"><button class="row'+(db.beg&&infoOf(x.k)?' bi':'')+'" data-act="pick" data-n="'+esc(x.k)+'"'+(sw&&gx.includes(x.k)?' disabled':'')+'><span>'+esc(x.n)+'</span><small>'+(gx.includes(x.k)?(inG?"✓ in Gruppe":"✓ im Training"):x.g+(isT(x.k)?", Zeit":""))+'</small>'+(db.beg&&infoOf(x.k)?'<em class="pi">'+esc(infoOf(x.k)[1])+'</em>':'')+'</button>'+(x.c?'<button class="star" data-act="xed" data-n="'+esc(x.k)+'" aria-label="'+esc(x.n)+' bearbeiten">'+IC.pen+'</button>':'')+'<button class="star" data-act="fav" data-n="'+esc(x.k)+'" aria-pressed="'+fav(x.k)+'" aria-label="Favorit: '+esc(x.n)+'">'+(fav(x.k)?"★":"☆")+'</button></div>').join("");
   const nw=s&&!allEx().some(x=>x.n.toLowerCase()===s);
   if(!l.length&&!nw)h='<p class="empty">Keine Übung gefunden.</p>';
   const add='<button class="row new" data-act="xnew">'+(nw?'„'+esc(q.trim())+'“ als eigene Übung anlegen':'+ Eigene Übung anlegen')+'</button>';
@@ -2745,6 +3014,8 @@ document.addEventListener("click",e=>{
   else if(a==="oup"||a==="odn"){move(db.ord[b.dataset.l],+b.dataset.k,a==="oup"?-1:1);save()}
   else if(a==="ordx"){db.ord=okOrd();save()}
   else if(a==="rlock"){db.restN=b.dataset.v==="1";if(db.restN)lnDo(lnAsk);else lnOff();save()}
+  else if(a==="beg"){db.beg=b.dataset.v==="1";if(db.beg)db.begz=[];save()}
+  else if(a==="inf"){const k=b.dataset.n;db.begz=db.begz.includes(k)?db.begz.filter(x=>x!==k):db.begz.concat(k);save()}
   else if(a==="rauto"){db.restA=b.dataset.v==="1";save()}
   else if(a==="rsnd"){db.restS=b.dataset.v==="1";save()}
   else if(a==="theme"){db.theme=b.dataset.t;save();applyTheme()}

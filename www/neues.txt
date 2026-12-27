@@ -1,4 +1,4 @@
 Neu in dieser Version:
-- Alle Gruppen teilen: Einstellungen, Gruppen, Teilen-Symbol oben rechts. Eigene Übungen und Farben kommen mit
-- Gruppen einfügen: Nachricht kopieren und auf das Symbol daneben tippen. Du siehst erst eine Vorschau
-- Trainings, Gewichte und Notizen werden dabei nie mitgeschickt
+- Anfängermodus: erklärt alle 247 eingebauten Übungen und worauf du bei der Ausführung achten solltest. Einschalten unter Einstellungen, Training
+- Die Erklärung steht beim Training direkt unter dem Namen der Übung. Kennst du sie schon, klappst du sie ein
+- Auch beim Auswählen einer Übung siehst du kurz, wie sie geht
