@@ -65,6 +65,16 @@ input[type=date],input[type=time],input[type=number]{background:var(--surface);b
 .run .swb i{background:var(--accent);color:var(--on-accent)}
 .run .stp{display:none}
 .run label{margin-right:46px}
+/* Gruppen teilen und einfügen */
+.gpr{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:0;border-radius:16px;box-shadow:var(--sh);padding:14px;margin-bottom:10px;font:inherit}
+.gpr>i{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--ring);color:transparent;margin-top:1px}
+.gpr>i svg{width:16px;height:16px;stroke-width:3}
+.gpr[aria-pressed=true]>i{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.gpr>span{flex:1;min-width:0}.gpr b{font-weight:600;overflow-wrap:anywhere}
+.gpr small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:14px;line-height:1.4;margin-top:3px}
+.gpr em{flex:none;font-style:normal;font-size:13px;color:var(--muted);padding-top:3px}
+.gpr:disabled{opacity:.55}
+.gmsg{display:flex;align-items:center;gap:12px;margin:0 0 14px!important}.gmsg span{flex:1}.gmsg .btn{flex:none}
 svg.ic{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ics{display:flex;gap:4px;margin-right:-10px}
 .dl{display:inline-flex;align-items:center;gap:3px;min-height:34px;color:var(--accent);font-weight:600}
@@ -693,6 +703,8 @@ const xn=k=>{const c=db.custom.find(c=>c.id===k);return c?c.n:(XID.test(k)&&db.g
 // Ganz alte Einträge kennen tm nicht. Damals lief nur „Langhantel drehen“ von selbst auf Zeit.
 const eT=e=>e.tm===undefined?e.ex==="Langhantel drehen"||db.custom.some(c=>c.id===e.ex&&c.t):!!e.tm;
 const IC={
+share:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.500" cy="5.500" r="2.500"/><circle cx="6.500" cy="12" r="2.500"/><circle cx="17.500" cy="18.500" r="2.500"/><path d="M8.700 10.700l6.600-3.900M8.700 13.300l6.600 3.900"/></svg>',
+paste:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.500H5.500V20.500h13V4.500H15M9 3h6v3.500H9zM12 10v6.500M9.200 13.800L12 16.600l2.800-2.800"/></svg>',
 play:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.5 6v12l9.5-6z"/></svg>',
 stop:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect fill="currentColor" x="7" y="7" width="10" height="10" rx="1"/></svg>',
 fw:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
@@ -1559,6 +1571,7 @@ function settings(){
       db.rest?sSw('rauto','Pause automatisch starten',db.restA,'Beim Abhaken eines Satzes'):'',
       db.rest?sSw('rsnd','Ton am Ende der Pause',db.restS):'',
       db.rest&&LN()?sSw('rlock',PL()?'Auf dem Sperrbildschirm zeigen':'Bei gesperrtem Bildschirm melden',db.restN,db.restN&&lnNo?(IOS()?'Noch nicht erlaubt. Erlaube es in den iPhone-Einstellungen unter Apps, Gym-Log, Mitteilungen.':'Noch nicht erlaubt. Erlaube es in Android unter Apps, Gym-Log, Benachrichtigungen.'):PL()?'Countdown und Meldung am Ende':''):'',
+      '<button class="srw" data-act="gl"><span>Gruppen<em>Auch alle teilen und einfügen</em></span><small>'+(db.groups.length||'Keine')+'</small>'+IC.fw+'</button>',
       sRow('ex','Eigene Übungen',String(db.custom.length||'Keine'),()=>(db.custom.length?db.custom.slice().sort((a,b)=>a.n.localeCompare(b.n,'de')).map(c=>'<div class="rw"><div class="row"><span>'+esc(c.n)+'</span><small>'+(c.g==='Eigene'?'':esc(c.g))+'</small></div><button class="tb" data-act="xed" data-n="'+esc(c.id)+'" aria-label="'+esc(c.n)+' bearbeiten" title="Bearbeiten">'+IC.pen+'</button></div>').join(''):'<p class="hint">Fehlt eine Übung in der Liste? Lege sie hier an.</p>')+'<div class="btns" style="margin-bottom:0"><button class="btn" data-act="xnew" data-from="set">Neue Übung anlegen</button></div>')])
     +sBox('Daten',[
       '<button class="srw" data-act="bk"><span>Jetzt sichern</span><small>'+(db.lastBk?'zuletzt '+(db.lastBk===ymd(new Date())?'heute':fmtLong(db.lastBk)):'noch nie')+'</small>'+IC.fw+'</button>',
@@ -2264,13 +2277,103 @@ function openSwap(t,k){
   pickT=t;swI=k;picker=true;q="";armed=null;
   const x=allEx().find(x=>x.k===swOld());grp=x&&GROUPS[x.g]?x.g:"Alle";
 }
+// Alle Gruppen teilen: eine lesbare Nachricht und dahinter ein Code, den Gym-Log beim Einfügen erkennt.
+// Enthalten sind nur Namen, Farben und Übungen der Gruppen, keine Trainings, Gewichte oder Notizen.
+const GK="gymlog-gruppen:";
+let gMsg="",gTxt="",gUn="",gpl=null,gpx=[],gpr=false,gpm="";
+const gB64=t=>btoa(unescape(encodeURIComponent(t))).replace(/=+$/,""),gU64=t=>decodeURIComponent(escape(atob(t)));
+const gN=n=>n+(n===1?" Gruppe":" Gruppen");
+function grpText(){
+  const X=[...new Set(db.groups.flatMap(g=>g.ex))].map(k=>db.custom.find(c=>c.id===k)).filter(Boolean).map(c=>[c.id,c.n,c.g,c.t?1:0]);
+  const code=GK+gB64(JSON.stringify({v:1,g:db.groups.map(g=>[g.n,g.c,g.ex]),x:X}))+":ende";
+  const T=l=>"Meine Gym-Log-Gruppen\n\n"+l.join("\n")+"\n\nSo übernimmst du sie: Kopiere die ganze Nachricht. Öffne in Gym-Log Einstellungen, Gruppen und tippe oben rechts auf das Symbol zum Einfügen.\n\n"+code;
+  const t=T(db.groups.map(g=>"• "+g.n+": "+(g.ex.map(xn).join(", ")||"noch leer")));
+  // Manche Chats teilen lange Nachrichten auf. Dann nur die Namen, der Code bleibt vollständig.
+  return t.length<=3900?t:T(db.groups.map(g=>"• "+g.n+" ("+g.ex.length+")"));
+}
+async function grpShare(){
+  const t=grpText(),P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share,d={title:"Gym-Log-Gruppen",text:t},say=(m,x)=>{gMsg=m;gTxt=x||"";if(gsh==="list")render()};
+  try{if(P){await P.share(d);return}if(navigator.share&&!(window.claude&&window.claude.use)){await navigator.share(d);return}}
+  catch(e){if(e&&(e.name==="AbortError"||/cancel/i.test(e.message||"")))return}
+  try{await navigator.clipboard.writeText(t);return say("Kopiert. Füge den Text jetzt in eine Nachricht ein.")}catch(e){}
+  say("Teilen geht hier nicht direkt. Markiere den Text und kopiere ihn.",t);
+}
+// Zwischenablage lesen: in der App über die Erweiterung GymExtra, im Browser direkt. Klappt es nicht, bleibt das Textfeld.
+async function clipRead(){
+  const X=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.GymExtra;
+  try{if(X&&X.lies)return String((await X.lies()).t||"");if(!window.Capacitor&&navigator.clipboard&&navigator.clipboard.readText)return await navigator.clipboard.readText()}catch(e){}
+  return "";
+}
+// Text prüfen. Ergebnis: {g:[{n,c,ex}],x:[[id,name,gruppe,zeit]]} oder {e:"Hinweis"}
+function grpParse(t){
+  t=String(t||"").replace(/[\u200b-\u200d\u2060\ufeff]/g,"");let o=null;
+  const a=t.lastIndexOf(GK);
+  if(a>=0){
+    const m=/^([A-Za-z0-9+\/\s]+):ende/.exec(t.slice(a+GK.length));
+    if(!m)return {e:"Der Text ist nicht vollständig. Kopiere die ganze Nachricht bis zum letzten Zeichen."};
+    try{o=JSON.parse(gU64(m[1].replace(/\s+/g,"")))}catch(e){return {e:"Der Text ist beschädigt. Lass dir die Gruppen noch einmal schicken."}}
+  }else if(/^\s*\{/.test(t))try{ // auch eine ganze Sicherung geht, daraus kommen nur die Gruppen
+    const b=JSON.parse(t);if(b&&b.app==="gym-log"&&Array.isArray(b.groups))o={g:b.groups.map(g=>g?[g.n,g.c,g.ex]:0),x:(Array.isArray(b.custom)?b.custom:[]).map(c=>c?[c.id||c.n,c.n,c.g,c.t]:0)}
+  }catch(e){}
+  if(!o||!Array.isArray(o.g))return {e:"Darin sind keine Gym-Log-Gruppen."};
+  const str=(v,n)=>typeof v==="string"?v.replace(/\s+/g," ").trim().slice(0,n):"";
+  const x=(Array.isArray(o.x)?o.x:[]).filter(c=>Array.isArray(c)&&str(c[0],80)&&str(c[1],60)).slice(0,300).map(c=>[str(c[0],80),str(c[1],60),okG(c[2]),c[3]?1:0]);
+  const g=o.g.filter(q=>Array.isArray(q)&&typeof q[0]==="string"&&Array.isArray(q[2])).slice(0,60).map(q=>({n:str(q[0],60)||"Gruppe",c:okCol(q[1])?q[1]:undefined,ex:[...new Set(q[2].map(k=>str(k,80)).filter(Boolean))].slice(0,80)}));
+  return g.length?{g,x}:{e:"Darin sind keine Gym-Log-Gruppen."};
+}
+// Name einer Übung aus dem geteilten Text, danach die passende hier: eingebaut, eigene mit gleicher ID oder gleichem Namen, sonst neu angelegt
+const gpName=k=>{const c=gpx.find(c=>c[0]===k),n=c?c[1]:k;return Object.prototype.hasOwnProperty.call(RENAME,n)?RENAME[n]:n};
+function gpEx(k){
+  const c=gpx.find(c=>c[0]===k),n=gpName(k);if(builtin(n))return n;
+  const y=db.custom.find(q=>q.id===k)||db.custom.find(q=>q.n.toLowerCase()===n.toLowerCase());if(y)return y.id;
+  // Früher gelöscht? Dann die alte ID, damit ihre Einträge wieder dazugehören
+  const id=Object.keys(db.goneX).find(q=>db.goneX[q].toLowerCase()===n.toLowerCase())||(XID.test(k)?k:newX());delete db.goneX[id];db.custom.push({id,n,g:c?c[2]:"Eigene",t:c?c[3]:0});return id;
+}
+const gLow=l=>l.map(x=>x.toLowerCase()).join("|");
+function gpSet(p){
+  gpx=p.x;
+  gpl=p.g.map(g=>{
+    const N=g.ex.map(gpName),S=db.groups.filter(y=>y.n.trim().toLowerCase()===g.n.toLowerCase()),eq=S.some(y=>gLow(y.ex.map(xn))===gLow(N));
+    return {...g,N,st:eq?"da":S.length?"name":"neu",on:!eq};
+  });
+}
+function grpTry(t,quiet){const p=grpParse(t);if(p.e){gpm=quiet&&!String(t||"").includes(GK)?"":p.e;return false}gpm="";gpSet(p);return true}
+async function grpPaste(){
+  gsh="paste";gpl=null;gpx=[];gpr=false;gpm="";gMsg="";gTxt="";gUn="";render();
+  const t=await clipRead();
+  if(gsh==="paste"&&!gpl&&t){const i=document.getElementById("gpi");if(i&&i.value)return;grpTry(t,true);render()}
+}
+function grpTake(){
+  const L=(gpl||[]).filter(x=>x.on);if(!L.length)return;
+  gUn=JSON.stringify([db.groups,db.custom,db.goneX]);let neu=0,ers=0;
+  L.forEach(x=>{
+    const ex=[...new Set(x.ex.map(gpEx))],low=n=>n.trim().toLowerCase(),y=gpr&&x.st==="name"&&db.groups.find(q=>low(q.n)===low(x.n));
+    if(y){y.ex=ex;if(x.c!==undefined)y.c=x.c;ers++;return}
+    let n=x.n,k=2;while(db.groups.some(q=>low(q.n)===low(n)))n=x.n+" ("+k+++")";
+    db.groups.push({id:newId(),n,ex,...(x.c===undefined?{}:{c:x.c})});neu++;
+  });
+  colFix(db.groups);save();
+  gMsg=[neu?gN(neu)+" eingefügt":"",ers?gN(ers)+" ersetzt":""].filter(Boolean).join(", ")+".";gpl=null;gsh="list";
+}
+function pasteHTML(){
+  let h=topBar(backB('gpx','Zurück zu den Gruppen'),'Gruppen einfügen');
+  if(!gpl)return h+'<p>Kopiere die Nachricht mit den Gruppen, zum Beispiel aus WhatsApp. Halte dann den Finger auf das Feld und tippe auf „Einfügen“.</p>'
+    +'<textarea id="gpi" rows="6" placeholder="Nachricht hier einfügen" aria-label="Geteilte Gruppen einfügen"></textarea><p id="gpm" class="msg" role="status">'+esc(gpm)+'</p>';
+  const n=gpl.filter(x=>x.on).length,cf=gpl.some(x=>x.on&&x.st==="name");
+  h+='<p>Tippe auf eine Gruppe, um sie wegzulassen.</p>'+gpl.map((x,i)=>'<button class="gpr" data-act="gpo" data-i="'+i+'" aria-pressed="'+x.on+'"'+(x.st==="da"?' disabled':'')+'><i>'+IC.ok+'</i><span><b>'+esc(x.n)+'</b><small>'+(x.N.length?esc(x.N.join(", ")):'Noch keine Übungen')+'</small></span><em>'+(x.st==="da"?'Hast du schon':x.st==="name"?'Gleicher Name':'Neu')+'</em></button>').join('');
+  if(cf)h+='<h2>Bei gleichem Namen</h2><div class="chips seg" role="group" aria-label="Bei gleichem Namen">'+[[0,'Beide behalten'],[1,'Ersetzen']].map(v=>'<button class="chip" data-act="gpr" data-v="'+v[0]+'" aria-pressed="'+(gpr===!!v[0])+'">'+v[1]+'</button>').join('')+'</div>';
+  return h+'<div class="btns"><button class="btn pri" data-act="gptake"'+(n?'':' disabled')+'>'+(n?gN(n)+' übernehmen':gpl.every(x=>x.st==="da")?'Du hast schon alle':'Nichts ausgewählt')+'</button></div>';
+}
+const tbB=(act,lb,ic,off)=>'<button class="tb" data-act="'+act+'" aria-label="'+lb+'" title="'+lb+'"'+(off?' disabled':'')+'>'+ic+'</button>';
 function groupHTML(){
   let h='<div class="sheet bk" role="dialog" aria-label="Gruppen"><div>';
   if(gsh==="list"){
-    h+=''+topBar(backB('gx','Zurück'),'Gruppen')+'<p>Eine Gruppe ist eine Liste von Übungen, zum Beispiel für einen Push-Tag. Mit Starten landen alle Übungen im aktuellen Training.</p>';
-    h+=db.groups.length?db.groups.map((g,i)=>'<div class="rw"><div class="row gr"><span>'+gDot(g.id)+esc(g.n)+'</span><small>'+g.ex.length+' Übung'+(g.ex.length===1?'':'en')+'</small></div><button class="btn pri" data-act="gstart" data-i="'+i+'">Starten</button><button class="tb" data-act="gedit" data-i="'+i+'" aria-label="'+esc(g.n)+' bearbeiten" title="Bearbeiten">'+IC.pen+'</button></div>').join(""):'<p class="empty">Noch keine Gruppen angelegt.</p>';
+    h+=''+topBar(backB('gx','Zurück'),'Gruppen',(db.groups.length?tbB('gshare','Alle Gruppen teilen',IC.share):'')+tbB('gpaste','Gruppen einfügen',IC.paste))
+      +(gMsg?'<p class="msg gmsg" role="status"><span>'+esc(gMsg)+'</span>'+(gUn?'<button class="btn" data-act="gpun">Rückgängig</button>':'')+'</p>':'')+(gTxt?'<textarea readonly rows="5" aria-label="Text zum Kopieren">'+esc(gTxt)+'</textarea>':'')+'<p>Eine Gruppe ist eine Liste von Übungen, zum Beispiel für einen Push-Tag. Mit Starten landen alle Übungen im aktuellen Training.</p>';
+    h+=db.groups.length?db.groups.map((g,i)=>'<div class="rw"><div class="row gr"><span>'+gDot(g.id)+esc(g.n)+'</span><small>'+g.ex.length+' Übung'+(g.ex.length===1?'':'en')+'</small></div><button class="btn pri" data-act="gstart" data-i="'+i+'">Starten</button><button class="tb" data-act="gedit" data-i="'+i+'" aria-label="'+esc(g.n)+' bearbeiten" title="Bearbeiten">'+IC.pen+'</button></div>').join(""):'<p class="empty">Noch keine Gruppen angelegt. Hat dir jemand welche geschickt? Tippe oben rechts auf Einfügen.</p>';
     h+='<div class="btns"><button class="btn" data-act="gnew">Neue Gruppe</button></div>';
-  }else{
+  }else if(gsh==="paste")h+=pasteHTML();
+  else{
     const g=db.groups[gi];
     h+=''+topBar(backB('gdone','Zurück zu den Gruppen'),'<input id="gn" value="'+esc(g.n)+'" aria-label="Name der Gruppe">',saveB('gdone','Gruppe speichern'))
       +'<div class="gcs" role="group" aria-label="Farbe der Gruppe">'+GC.map((c,k)=>'<button data-act="gcol" data-c="'+k+'" style="background:'+c[0]+'" aria-label="'+c[1]+'" title="'+c[1]+'" aria-pressed="'+(g.c===k)+'">'+(g.c===k?IC.ok:'')+'</button>').join('')+'</div>'
@@ -2393,7 +2496,7 @@ async function zkInit(){
 function goBack(){
   if(exf){exClose();render();return true}
   if(pmo){pmo=false;armed=null;render();return true}
-  if(picker){picker=false;q="";grp="Alle"}else if(acS)acS=false;else if(srt)srt=false;else if(pz)pz=null;else if(gsh==="edit"){const g=db.groups[gi];if(g)g.n=g.n.trim()||"Gruppe";gsh="list";save()}else if(gsh)gsh="";
+  if(picker){picker=false;q="";grp="Alle"}else if(acS)acS=false;else if(srt)srt=false;else if(pz)pz=null;else if(gsh==="edit"){const g=db.groups[gi];if(g)g.n=g.n.trim()||"Gruppe";gsh="list";save()}else if(gsh==="paste"){if(gpl){gpl=null;gpm=""}else gsh="list"}else if(gsh)gsh="";
   else if(prog)prog=null;else if(psl)psl=null;else if(rpk)rpk=false;else if(wz)wz=null;else if(backup)backup=false;else if(rem)snooze();
   else{const h=view==="hist"||view==="rev"?"train":home();if(view===h)return false;calClean();view=h;if(h==="plan"){linkPlan();autoPlan()}}
   armed=null;render();return true;
@@ -2614,6 +2717,7 @@ document.addEventListener("click",e=>{
   if(tip&&a!=="tipok"&&a!=="tipun")tip=null;
   // Wer den laufenden Satz abhakt, fertig meldet oder umstellt, ist mit ihm durch: erst die Zeit eintragen
   if(sw&&sw.k===cur&&l[i]&&l[i].ex===sw.ex&&(["exdone","uni","tmd","swap"].includes(a)||(a==="tick"&&j===sw.j))){swStop();if(a==="tick"&&l[i].sets[j].ok){render();return}}
+  if(gMsg&&a!=="gpun"&&a!=="gptake"){gMsg="";gTxt="";gUn=""}
   const pm0=pmo;if(a!=="pmenu")pmo=false;
   if(a==="tab"){stO="";musS="";calClean();linkPlan();autoPlan();view=b.dataset.v;picker=false;armed=null}
   else if(a==="goto"){autoT=false;timeMsg="";curD=b.dataset.d.slice(0,10);cur=b.dataset.d;armed=null;view="train"}
@@ -2735,6 +2839,13 @@ document.addEventListener("click",e=>{
   else if(a==="tipun"){const e=tipE();if(e){const o=JSON.parse(tip.o);e.uni=o[0];e.sets=o[1];save()}tip=null}
   else if(a==="gl"){gsh="list";armed=null}
   else if(a==="gx"){gsh="";armed=null}
+  else if(a==="gshare"){grpShare();return}
+  else if(a==="gpaste"){grpPaste();return}
+  else if(a==="gpx"){if(gpl){gpl=null;gpm=""}else gsh="list"}
+  else if(a==="gpo"){gpl[i].on=!gpl[i].on}
+  else if(a==="gpr"){gpr=b.dataset.v==="1"}
+  else if(a==="gptake"){grpTake()}
+  else if(a==="gpun"){if(gUn){[db.groups,db.custom,db.goneX]=JSON.parse(gUn);save();gMsg="Rückgängig gemacht."}gUn=""}
   else if(a==="gnew"){db.groups.push({id:newId(),n:"Neue Gruppe",ex:[]});colFix(db.groups);gi=db.groups.length-1;gsh="edit";save()}
   else if(a==="gsave"){db.groups.push({id:newId(),n:"Gruppe "+(db.groups.length+1),ex:l.map(e=>e.ex)});colFix(db.groups);gi=db.groups.length-1;gsh="edit";save()}
   else if(a==="gedit"){gi=i;gsh="edit";armed=null}
@@ -2818,6 +2929,7 @@ document.addEventListener("input",e=>{
   else if(t.id==="ptxt"){const e=(curW()||{})[psl.d+"-"+psl.s],v=t.value.trim(),b=sheet.querySelector("[data-act=ptxt]");if(b)b.disabled=!v||!!(e&&e.t===v)}
   else if(t.id==="xname"){exf.n=t.value;exf.msg="";armed=null;const m=document.getElementById("xmsg");if(m)m.textContent=""}
   else if(t.id==="gn"){db.groups[gi].n=t.value;save()}
+  else if(t.id==="gpi"){if(!t.value.trim()){gpm=""}else if(grpTry(t.value)){render();return}const m=document.getElementById("gpm");if(m)m.textContent=gpm}
   else if(t.dataset.note!==undefined){const n=t.dataset.note;if(t.value.trim())db.notes[n]=t.value;else delete db.notes[n];save();fitNote(t)}
   else if(t.id==="hue"){db.accent=fromHsl(+t.value,.75,.55);save();applyTheme()}
   else if(t.dataset.pz){pz[t.dataset.pz]=t.value;if(t.dataset.pz==="from"&&t.value&&pz.to<t.value){pz.to=t.value;const o=sheet.querySelector("[data-pz=to]");if(o)o.value=t.value}}

@@ -2,14 +2,15 @@ import AudioToolbox
 import Capacitor
 import UIKit
 
-/// Vibration und „Bildschirm anlassen“: Beides kann die Webansicht auf dem iPhone nicht selbst.
+/// Vibration, „Bildschirm anlassen“ und Zwischenablage: Das kann die Webansicht auf dem iPhone nicht selbst.
 @objc(GymExtra)
 public class GymExtra: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "GymExtra"
     public let jsName = "GymExtra"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "buzz", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "wach", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "wach", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "lies", returnType: CAPPluginReturnPromise)
     ]
 
     /// Zweimal kurz vibrieren, wenn die Pause vorbei ist und die App offen ist
@@ -19,6 +20,13 @@ public class GymExtra: CAPPlugin, CAPBridgedPlugin {
             AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
         }
         call.resolve()
+    }
+
+    /// Zwischenablage lesen, zum Einfügen geteilter Gruppen. Das iPhone fragt dabei selbst um Erlaubnis.
+    @objc func lies(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            call.resolve(["t": UIPasteboard.general.string ?? ""])
+        }
     }
 
     /// Solange die Stoppuhr läuft, sperrt sich das iPhone nicht von selbst

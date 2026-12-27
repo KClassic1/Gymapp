@@ -1,4 +1,4 @@
 Neu in dieser Version:
-- Stoppuhr für Übungen auf Zeit: Play am Satz startet, Stopp trägt die Sekunden automatisch ein
-- Der Countdown der Pause steht jetzt ganz oben in den Mitteilungen, wenn dein Handy das unterstützt. Dann siehst du „+30 Sek.“ und „Beenden“ sofort und die Restzeit auch in der Statusleiste
-- App-Symbol für Xiaomi-Handys angepasst
+- Alle Gruppen teilen: Einstellungen, Gruppen, Teilen-Symbol oben rechts. Eigene Übungen und Farben kommen mit
+- Gruppen einfügen: Nachricht kopieren und auf das Symbol daneben tippen. Du siehst erst eine Vorschau
+- Trainings, Gewichte und Notizen werden dabei nie mitgeschickt
