@@ -392,6 +392,7 @@ nav button[hidden]{display:none}
 .upc b{display:block;font-weight:600}
 .upc small{font-size:14px;color:var(--muted)}
 .upc .btn{flex:none}
+.upp .hint{margin:0 0 12px}.upp .upn{max-height:34vh;overflow-y:auto}.upp .btn{width:100%;margin-top:10px}.upp .lnk{display:block;margin:6px auto 0}
 .upn{margin:0 0 12px;white-space:pre-line;overflow-wrap:anywhere;font-size:15px;line-height:1.45}
 nav button.neu i{position:relative}
 nav button.neu i::after{content:"";position:absolute;top:1px;right:14px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--surface)}
@@ -1882,13 +1883,13 @@ const upStore=()=>{try{localStorage.setItem(UK,JSON.stringify(up))}catch(e){}};
 const upNew=()=>upOn()&&up.n>BUILD.n&&!!up.url;
 // Nur neu zeichnen, wenn gerade niemand tippt: sonst ginge die Tastatur zu
 function upDraw(){
-  navDot();
+  navDot();if(upA){render();return}
   if(sheet.hidden&&(view==="set"||(view==="train"&&!(db.sessions[cur]||[]).length))&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||""))render();
 }
 function navDot(){const b=document.querySelector('nav [data-v=set]'),n=upNew();b.classList.toggle("neu",n);if(n)b.setAttribute("aria-label","Einstellungen, Update verfügbar");else b.removeAttribute("aria-label")}
 async function upCheck(m){
   if(!upOn()||upS)return;
-  if(!m&&(Date.now()-up.t<432e5||Date.now()-upF<6e5))return;
+  if(!m&&(Math.abs(Date.now()-up.t)<18e4||Date.now()-upF<6e4))return; // GitHub erlaubt 60 Anfragen pro Stunde
   if(m){upS="chk";upM="";upDraw()}
   let e="";const c=typeof AbortController==="function"?new AbortController():null,z=setTimeout(()=>{if(c)c.abort()},15e3);
   try{
@@ -1904,8 +1905,21 @@ async function upCheck(m){
   }catch(x){e="Keine Verbindung zu GitHub. Prüfe dein Internet und versuche es noch einmal."}
   clearTimeout(z);if(e)upF=Date.now();
   if(m){upS="";upM=e}
-  upDraw();
+  if(m||!upWin())upDraw();
 }
+// Beim Öffnen der App: ein schon bekanntes Update sofort zeigen, sonst gleich nachsehen.
+let upA=false,upAt=0,upO=0,upQ=false;
+function upOpen(){upO=Date.now();upWin();upCheck()}
+// Das Fenster kommt nur kurz nach dem Öffnen und nie mitten im Training, beim Tippen oder über einem anderen Fenster (außer der Backup-Erinnerung, die kommt danach).
+// „Später“ gilt bis morgen, auf dem iPhone für die ganze Version. Karte und Punkt am Zahnrad bleiben.
+const inTr=()=>Object.keys(db.sessions).some(k=>{const m=k.length>10?Date.now()-new Date(k).getTime():-1;return m>=0&&m<144e5&&db.sessions[k].length>0&&!sesOver(k)});
+function upWin(){
+  const busy=!!tmr||!!sw||inTr()||(!sheet.hidden&&!rem)||pmo||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"");
+  if(upA||!upNew()||upS||busy||document.hidden||Date.now()-upO>1e4||(view==="set"&&stO==="up")||(up.spn===up.n&&(IOS()||up.sp===ymd(new Date()))))return false;
+  upA=true;upAt=Date.now();upM="";navDot();render();return true;
+}
+function upLater(){upA=false;up.spn=up.n;up.sp=ymd(new Date());upStore();if(upS==="load")upQ=true}
+const upPop=()=>'<div class="pop upp" role="alertdialog" aria-modal="true" aria-labelledby="uppt"><div><h2 id="uppt">Update verfügbar</h2>'+upHTML()+'<button class="btn" data-act="uplater">'+(upS==="load"?'Im Hintergrund weiterladen':'Später')+'</button></div></div>';
 async function upGo(){
   if(!upNew()||upS)return;
   const P=UP();if(!P||!P.download){location.href=up.url;return}
@@ -1914,9 +1928,10 @@ async function upGo(){
     upS="load";upP=0;upDraw();
     try{
       if(!upL){upL=true;P.addListener("progress",x=>{upP=Math.max(0,Math.min(100,Math.round(+x.p||0)));const i=document.querySelector("#upb i"),t=document.getElementById("upt");if(i)i.style.width=upP+"%";if(t)t.textContent=upP+" %"})}
-      await P.download({url:up.url});upR=up.n;
+      upQ=false;await P.download({url:up.url});upR=up.n;
     }catch(e){upM="Das Laden hat nicht geklappt. Prüfe dein Internet und versuche es noch einmal."}
     upS="";
+    if(upQ){upQ=false;upDraw();return} // Fenster geschlossen: nicht ungefragt die Installation öffnen
   }
   if(!upM)try{await P.install()}catch(e){upR=0;upM="Die Installation ließ sich nicht starten. Versuche es noch einmal oder lade die APK im Browser."}
   upDraw();const g=document.querySelector('[data-act=upgo]');if(g&&g.scrollIntoView)g.scrollIntoView({block:"center"});
@@ -1928,16 +1943,16 @@ function upHTML(){
     +(IOS()?er+'<p class="hint">Installiere sie am PC mit Sideloadly einfach über die alte Version. Lösche die App vorher nicht.</p><button class="btn" data-act="upweb">Datei anzeigen</button>'
     :upS==="load"?'<div class="fort" id="upb" style="margin:0"><div><i style="width:'+upP+'%"></i></div><span id="upt" role="status">'+upP+' %</span></div>'
     :er+(upR===up.n?'<p class="hint">Fertig geladen. Beim ersten Mal fragt Android, ob Gym-Log Apps installieren darf. Erlaube es und tippe auf „Installieren“.</p>':'')
-      +'<button class="primary" style="margin:0" data-act="upgo">'+(upR===up.n?'Installieren':'Herunterladen und installieren')+'</button>'+(upM?'<button class="lnk" data-act="upweb">Im Browser laden</button>':''));
-  return er+'<p class="hint">'+(up.t&&!upM?'Du hast die neueste Version. Zuletzt geprüft: '+upDay(up.t)+'.':'Die App prüft zweimal am Tag bei GitHub, ob es eine neue Version gibt.')+'</p><button class="btn" data-act="upchk"'+(upS==="chk"?' disabled':'')+'>'+(upS==="chk"?'Suche läuft …':'Nach Update suchen')+'</button>';
+      +'<button class="primary" style="margin:0" data-act="upgo">'+(upR===up.n?'Installieren':upA?'Jetzt aktualisieren':'Herunterladen und installieren')+'</button>'+(upM?'<button class="lnk" data-act="upweb">Im Browser laden</button>':''));
+  return er+'<p class="hint">'+(up.t&&!upM?'Du hast die neueste Version. Zuletzt geprüft: '+upDay(up.t)+'.':'Die App schaut bei jedem Öffnen nach, ob es eine neue Version gibt.')+'</p><button class="btn" data-act="upchk"'+(upS==="chk"?' disabled':'')+'>'+(upS==="chk"?'Suche läuft …':'Nach Update suchen')+'</button>';
 }
-const upCard=()=>upNew()&&up.no!==up.n?'<section class="upc"><p><b>Update verfügbar</b><small>Version '+up.n+'</small></p><button class="btn pri sm" data-act="upopen">Aktualisieren</button><button class="x" data-act="upno" aria-label="Hinweis schließen">×</button></section>':'';
+const upCard=()=>upNew()&&up.no!==up.n?'<section class="upc"><p><b>Update verfügbar</b><small>Version '+up.n+(upS==="load"?' wird geladen':upR===up.n?' ist fertig geladen':'')+'</small></p><button class="btn pri sm" data-act="upopen">'+(upR===up.n?'Installieren':upS==="load"?'Anzeigen':'Aktualisieren')+'</button><button class="x" data-act="upno" aria-label="Hinweis schließen">×</button></section>':'';
 // Liegt die geladene Datei noch bereit (Android beendet die App manchmal beim Erlauben), geht es direkt mit „Installieren“ weiter
 function upInit(){
   if(!upOn())return;
   const P=UP();if(P&&P.info)P.info().then(x=>{if(x&&x.ready>BUILD.n){upR=x.ready;upDraw()}}).catch(()=>{});
-  navDot();setTimeout(upCheck,1500);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)upCheck()});
+  navDot();upOpen();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)upOpen()});
 }
 const STEPS=[0.5,1,1.25,2.5,5,10];
 // Einstellungen: kurze Zeilen, Details klappen auf. stO = offene Zeile
@@ -2866,7 +2881,7 @@ function render(){
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===(view==="hist"||view==="rev"?"train":view)?"page":"false"));
   const nv=document.querySelector("nav"),nw=[...db.ord.n,"set"];if([...nv.children].map(b=>b.dataset.v).join()!==nw.join())nw.forEach(v=>nv.append(nv.querySelector('[data-v='+v+']')));
   document.querySelectorAll("nav button").forEach(b=>{b.hidden=!vis(b.dataset.v)});
-  sheet.hidden=!(picker||acS||backup||gsh||prog||psl||rpk||wz||exf||rem||srt||pz);sheet.innerHTML=exf?exHTML():acS?acHTML():picker?pickerHTML():srt?sortHTML():pz?pauseHTML():gsh?groupHTML():prog?progHTML():psl?planSheetHTML():rpk?rotPickHTML():wz?wizHTML():backup?backupHTML():rem?remHTML():"";
+  sheet.hidden=!(upA||picker||acS||backup||gsh||prog||psl||rpk||wz||exf||rem||srt||pz);sheet.innerHTML=upA?upPop():exf?exHTML():acS?acHTML():picker?pickerHTML():srt?sortHTML():pz?pauseHTML():gsh?groupHTML():prog?progHTML():psl?planSheetHTML():rpk?rotPickHTML():wz?wizHTML():backup?backupHTML():rem?remHTML():"";
   document.querySelectorAll(".nt").forEach(fitNote);
   weekSwipe();
   const sn=sheet.querySelector(".sheet"),S=sn?sn.getAttribute("aria-label")+gsh+gi:"";
@@ -2897,6 +2912,7 @@ async function zkInit(){
 }
 // Zurück-Taste (Android): schließt erst Fenster, dann zurück zum Training, dann App in den Hintergrund
 function goBack(){
+  if(upA){upLater();render();return true}
   if(exf){exClose();render();return true}
   if(pmo){pmo=false;armed=null;render();return true}
   if(picker){picker=false;q="";grp="Alle"}else if(acS)acS=false;else if(srt)srt=false;else if(pz)pz=null;else if(gsh==="edit"){const g=db.groups[gi];if(g)g.n=g.n.trim()||"Gruppe";gsh="list";save()}else if(gsh==="paste"){if(gpl){gpl=null;gpm=""}else gsh="list"}else if(gsh)gsh="";
@@ -3160,6 +3176,7 @@ document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.dataset&&t.data
 document.addEventListener("click",e=>{
   lastUse=Date.now();
   const b=e.target.closest("[data-act]");if(!b)return;
+  if(upA&&Date.now()-upAt<350)return; // Fenster ging gerade erst auf: der Tipp galt noch der Seite darunter
   const a=b.dataset.act,i=+b.dataset.i,j=+b.dataset.j,l=db.sessions[cur]||[];
   if(a==="rplus"){const n=Date.now();if(tmr){if(tmr.over)tmr={end:n+3e4,dur:3e4,k:tmr.k};else{tmr.end+=3e4;tmr.dur+=3e4}rStore();restDraw();lnSet()}return}
   if(a==="rtest"){restGo("test",1e4);return}
@@ -3195,8 +3212,9 @@ document.addEventListener("click",e=>{
   else if(a==="upchk"){upCheck(true);return}
   else if(a==="upgo"){upGo();return}
   else if(a==="upweb"){location.href=up.url;return}
-  else if(a==="upno"){up.no=up.n;upStore()}
-  else if(a==="upopen"){calClean();view="set";stO="up";armed=null;render();const r=document.querySelector('[data-act=stg][data-k=up]');if(r&&r.scrollIntoView)r.scrollIntoView({block:"center"});upGo();return}
+  else if(a==="upno"){up.no=up.n;upLater()}
+  else if(a==="uplater"){upLater()}
+  else if(a==="upopen"){upQ=false;calClean();view="set";stO="up";armed=null;render();const r=document.querySelector('[data-act=stg][data-k=up]');if(r&&r.scrollIntoView)r.scrollIntoView({block:"center"});upGo();return}
   else if(a==="stg"){stO=stO===b.dataset.k?"":b.dataset.k}
   else if(a==="nvt"){const k=b.dataset.k;db.hide=okHide(b.dataset.v==="1"?db.hide.filter(v=>v!==k):[...db.hide,k]);save()}
   else if(a==="pvt"){const k=b.dataset.k;db.off=okOff(b.dataset.v==="1"?db.off.filter(v=>v!==k):[...db.off,k]);save()}

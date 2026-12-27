@@ -1,4 +1,4 @@
 Neu in dieser Version:
-- Musikleiste (nur Android): zeigt den laufenden Song aus Spotify über dem Menü, mit Pause und nächstem Song
-- Einmal nötig: in Spotify unter Einstellungen, Wiedergabe den „Device Broadcast Status“ einschalten
-- Ausschalten und Anleitung unter Einstellungen, Training, Musikleiste
+- Beim Öffnen schaut die App zuerst nach einem Update
+- Gibt es eines, kommt ein Fenster, aus dem du direkt aktualisieren kannst
+- „Später“ blendet es bis morgen aus, mitten im Training kommt es nie
